@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>LlamaCare - WaitMate Summary</title>
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+    /* Color variables matching the homepage */
+    :root {
+        --primary-blue: #3498db;
+        --secondary-green: #2ecc71;
+        --dark-text: #2c3e50;
+        --light-text: #7f8c8d;
+        --background: #f0f9ff;
+        --white: #ffffff;
+        --card-bg: #ffffff;
+        --input-border: #ecf0f1;
+        --input-focus: #3498db;
+        --success-color: #2ecc71;
+        --warning-color: #f39c12;
+        --notification-color: #e74c3c;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+        background-color: var(--background);
+        color: var(--dark-text);
+        min-height: 100vh;
+        padding: 20px;
+        background-image: 
+            radial-gradient(circle at 10% 20%, rgba(176, 224, 230, 0.3) 0%, transparent 20%),
+            radial-gradient(circle at 90% 80%, rgba(135, 206, 235, 0.3) 0%, transparent 20%);
+    }
+    
+    .container1 {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    /* Header styling */
+     .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--secondary-green);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary-blue), var(--secondary-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            align-items: right;  
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+    .header1 {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid var(--primary-blue);
+    }
+    
+    .header1 h1 {
+        font-size: 2.5rem;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .header1 p {
+        color: var(--light-text);
+        font-size: 1.1rem;
+    }
+    
+    /* Patient info banner */
+    .patient-banner {
+        background: linear-gradient(to right, var(--primary-blue), var(--secondary-green));
+        color: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+    }
+    
+    .patient-info h2 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .patient-info p {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+    
+    .patient-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--primary-blue);
+    }
+    
+    /* Summary container */
+    .summary-container {
+        background-color: var(--card-bg);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        position: relative;
+    }
+    
+    .summary-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--input-border);
+    }
+    
+    .summary-header h2 {
+        font-size: 1.8rem;
+        color: var(--dark-text);
+    }
+    
+    .summary-status {
+        background-color: var(--secondary-green);
+        color: white;
+        padding: 0.5rem 1.2rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    /* Summary content */
+    .summary-content {
+        line-height: 1.6;
+        font-size: 1.1rem;
+        color: var(--dark-text);
+        margin-bottom: 2rem;
+    }
+    
+    .summary-content p {
+        margin-bottom: 1rem;
+    }
+    
+    /* Edit summary area */
+    .edit-summary {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px dashed var(--input-border);
+    }
+    
+    .edit-summary h3 {
+        margin-bottom: 1rem;
+        color: var(--dark-text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .edit-summary h3 i {
+        color: var(--primary-blue);
+    }
+    
+    textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 1rem;
+        border: 1px solid var(--input-border);
+        border-radius: 10px;
+        font-size: 1rem;
+        color: var(--dark-text);
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        resize: vertical;
+        margin-bottom: 1rem;
+    }
+    
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    /* Button container */
+    .button-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 200px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(to right, var(--primary-blue), var(--secondary-green));
+        color: white;
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(52, 152, 219, 0.5);
+    }
+    
+    .btn-secondary {
+        background-color: white;
+        color: var(--primary-blue);
+        border: 2px solid var(--primary-blue);
+    }
+    
+    .btn-secondary:hover {
+        background-color: #f0f9ff;
+    }
+    
+    .btn-disabled {
+        background-color: var(--light-text);
+        color: white;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    
+    .btn-disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
+    
+    /* Doctor notification */
+    .doctor-notification {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        max-width: 350px;
+        z-index: 1000;
+        border-left: 5px solid var(--secondary-green);
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    .notification-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 0.8rem;
+    }
+    
+    .notification-header i {
+        color: var(--secondary-green);
+        font-size: 1.5rem;
+    }
+    
+    .notification-header h3 {
+        color: var(--dark-text);
+    }
+    
+    .notification-content {
+        color: var(--light-text);
+        line-height: 1.5;
+    }
+    
+    .notification-time {
+        color: var(--primary-blue);
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+    
+    .close-notification {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: none;
+        border: none;
+        color: var(--light-text);
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+    
+    /* Popup modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .modal-content {
+        background-color: white;
+        border-radius: 20px;
+        padding: 3rem;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        animation: popIn 0.4s ease-out;
+    }
+    
+    .modal-icon {
+        font-size: 4rem;
+        color: var(--secondary-green);
+        margin-bottom: 1.5rem;
+    }
+    
+    .modal-content h2 {
+        color: var(--dark-text);
+        margin-bottom: 1rem;
+    }
+    
+    .modal-content p {
+        color: var(--light-text);
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+        line-height: 1.5;
+    }
+    
+    /* Animations */
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes popIn {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2rem;
+        }
+        
+        .patient-banner {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .button-container {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn {
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .doctor-notification {
+            left: 20px;
+            right: 20px;
+            max-width: none;
+        }
+    }
+</style>
+    </head>
+    <body>
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>LlamaCare</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">JS</div>
+                    <div>
+                        <div id="userName">John Smith</div>
+                        <div
+                            style="font-size: 0.9rem; color: var(--light-text);">Patient</div>
+                    </div>
+                </div>
+             </div>
+                <div class="container1">
+                    <!-- Header -->
+                    <div class="header1">
+                    </div>
+                    <h1 id="patientName">John Smith's WaitMate Summary</h1>
+                    <p>Review and submit your medical summary for your
+                        doctor</p>
+                </div>
+
+                <!-- Patient Info Banner -->
+                <div class="patient-banner">
+                    <div class="patient-info">
+                        <h2 id="dynamicPatientName">John Smith</h2>
+                        <p>Patient ID: LLMC-2025-8472 | Age: 32 | Last Updated:
+                            Today, 10:30 AM</p>
+                    </div>
+                    <div class="patient-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                </div>
+
+            <!-- AI Generated Summary -->
+            <div class="summary-container">
+                <div class="summary-header">
+                    <h2>AI-Generated Medical Summary</h2>
+                    <div class="summary-status">Ready for Review</div>
+                </div>
+
+                <div class="summary-content" id="summaryContent">
+                    <p><strong>Primary Concern:</strong> Patient reports
+                        persistent lower back pain for approximately 3 weeks,
+                        rated 6/10 in severity. Pain is exacerbated by prolonged
+                        sitting and lifting objects.</p>
+
+                    <p><strong>Medical History:</strong> History of mild
+                        hypertension managed with medication. No previous back
+                        surgeries. Occasional tension headaches. Family history
+                        of arthritis (mother).</p>
+
+                    <p><strong>Current Symptoms:</strong> Dull, aching pain
+                        localized to lumbar region with occasional radiation to
+                        left hip. Morning stiffness lasting approximately 30
+                        minutes. No numbness or tingling in extremities. No
+                        bowel or bladder dysfunction reported.</p>
+
+                    <p><strong>Lifestyle Factors:</strong> Sedentary office job
+                        requiring 8+ hours of sitting daily. Limited regular
+                        exercise. Patient reports increased stress levels due to
+                        work deadlines.</p>
+
+                    <p><strong>Medications:</strong> Lisinopril 10mg daily for
+                        hypertension. Occasional ibuprofen for pain relief
+                        (approximately 3 times per week).</p>
+
+                    <p><strong>Patient Goals:</strong> Seeks pain relief to
+                        resume daily activities comfortably. Interested in
+                        non-pharmacological treatment options. Wants to
+                        understand underlying cause of pain.</p>
+                </div>
+
+                <!-- Edit Summary Section -->
+                <div class="edit-summary">
+                    <h3><i class="fas fa-edit"></i> Edit Your Summary</h3>
+                    <p style="color: var(--light-text); margin-bottom: 1rem;">If
+                        anything in the summary is incorrect or you'd like to
+                        add additional information, please edit below:</p>
+                    <textarea id="summaryEdit"
+                        placeholder="Make any necessary edits to your medical summary...">Patient reports persistent lower back pain for approximately 3 weeks, rated 6/10 in severity. Pain is exacerbated by prolonged sitting and lifting objects.
+
+History of mild hypertension managed with medication. No previous back surgeries. Occasional tension headaches. Family history of arthritis (mother).
+
+Dull, aching pain localized to lumbar region with occasional radiation to left hip. Morning stiffness lasting approximately 30 minutes. No numbness or tingling in extremities. No bowel or bladder dysfunction reported.
+
+Sedentary office job requiring 8+ hours of sitting daily. Limited regular exercise. Patient reports increased stress levels due to work deadlines.
+
+Lisinopril 10mg daily for hypertension. Occasional ibuprofen for pain relief (approximately 3 times per week).
+
+Seeks pain relief to resume daily activities comfortably. Interested in non-pharmacological treatment options. Wants to understand underlying cause of pain.</textarea>
+
+                    <div style="display: flex; gap: 10px; margin-top: 1rem;">
+                        <button id="saveEdit" class="btn btn-secondary"
+                            style="padding: 0.7rem 1.5rem; font-size: 1rem;">
+                            <i class="fas fa-save"></i> Save Edits
+                        </button>
+                        <button id="resetEdit" class="btn btn-secondary"
+                            style="padding: 0.7rem 1.5rem; font-size: 1rem;">
+                            <i class="fas fa-undo"></i> Reset to Original
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Button Container -->
+            <div class="button-container">
+                <button id="submitSummary" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit to Doctor
+                </button>
+                <button id="goToDashboard" class="btn btn-secondary"
+                    onclick="window.location.href='DashBoard2.html'"
+                    style="display: none;">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Doctor Notification (will appear after some time) -->
+        <div class="doctor-notification" id="doctorNotification">
+            <button class="close-notification"
+                id="closeNotification">&times;</button>
+            <div class="notification-header">
+                <i class="fas fa-user-md"></i>
+                <h3>Doctor Has Reviewed Your Summary</h3>
+            </div>
+            <div class="notification-content">
+                <p>Dr. Sarah Miller has opened and reviewed your WaitMate
+                    summary.</p>
+                <p class="notification-time">Reviewed 14 minutes after
+                    submission</p>
+            </div>
+        </div>
+
+        <!-- Popup Modal -->
+        <div class="modal" id="successModal">
+            <div class="modal-content">
+                <div class="modal-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>Summary Submitted Successfully!</h2>
+                <p id="modalMessage">The summary is submitted to the doctor. Dr.
+                    Sarah Miller will review it and contact you if additional
+                    information is needed.</p>
+                <button id="closeModal" class="btn btn-primary"
+                    style="margin-top: 1.5rem;">
+                    Continue
+                </button>
+            </div>
+        </div>
+
+        <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // 1️⃣ Get logged-in user from localStorage (multiple fallbacks)
+    const currentUser =
+        JSON.parse(localStorage.getItem("currentUser")) ||
+        JSON.parse(localStorage.getItem("loggedInUser")) ||
+        JSON.parse(localStorage.getItem("user"));
+
+    // 2️⃣ If no user found → prevent blank page
+    const patientName = currentUser ? currentUser.name : "Unknown Patient";
+
+    // 3️⃣ Update TOP-RIGHT profile display
+    if (document.getElementById("userName")) {
+        document.getElementById("userName").textContent = patientName;
+    }
+
+    if (document.getElementById("userAvatar")) {
+        const initials = patientName
+            .split(" ")
+            .map(name => name[0])
+            .join("")
+            .toUpperCase();
+
+        document.getElementById("userAvatar").textContent = initials;
+    }
+
+    // 4️⃣ Update PAGE TITLE heading
+    if (document.getElementById("patientName")) {
+        document.getElementById("patientName").textContent =
+            `${patientName}'s WaitMate Summary`;
+    }
+
+    // 5️⃣ Update patient banner name
+    if (document.getElementById("dynamicPatientName")) {
+        document.getElementById("dynamicPatientName").textContent = patientName;
+    }
+
+    // 6️⃣ Update the modal message
+    if (document.getElementById("modalMessage")) {
+        document.getElementById("modalMessage").textContent =
+            `The summary is submitted to the doctor. Dr. Sarah Miller will review ${patientName}'s summary and contact you if additional information is needed.`;
+    }
+
+});
+</script>
+
+
+    </body>
+</html>

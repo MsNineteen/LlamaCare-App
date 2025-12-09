@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Login</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <button id="themeToggle" class="theme-btn">🌙</button>
+    <button id="voiceAssist" class="voice-btn">🗣️</button>
+
+<div class="container">
+    <h2>Patient Login</h2>
+
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email Address" required>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <button type="submit" onclick="window.location.href='WaitMate.html'">Login</button>
+    </form>
+
+    <p><a href="forget-password.html">Forgot Password?</a></p>
+    <p>Don't have an account? <a href=" Registration.html">Register</a></p>
+</div>
+
+<script src="login.js"></script>
+
+</body>
+</html>
+
+
+<script>
+    // Simple theme toggle functionality
+    document.getElementById('themeToggle').addEventListener('click', function() {
+        const body = document.body;
+        const currentTheme = this.textContent;
+        
+        // Toggle between moon and sun
+        if (currentTheme === '🌙') {
+            this.textContent = '☀️';
+            // For a full theme toggle, you would change CSS variables here
+            // This is a simplified version that just changes body background
+            body.style.backgroundColor = '#1a1a2e';
+            body.style.color = '#e6e6e6';
+        } else {
+            this.textContent = '🌙';
+            body.style.backgroundColor = '';
+            body.style.color = '';
+        }
+    });
+    
+    // Simple voice assist button
+    document.getElementById('voiceAssist').addEventListener('click', function() {
+        alert('Voice assistance activated. In a real app, this would enable voice commands for accessibility.');
+    });
+    
+    // Form submission
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Simple validation
+        const password = document.getElementById('password').value;
+        if (password.length < 6) {
+            alert('Password should be at least 6 characters long.');
+            return;
+        }
+        
+        // In a real app, this would submit to a server
+        alert('Account registration submitted successfully! (This is a demo)');
+        this.reset();
+    });
+</script>
