@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>LlamaCare Registration</title>
+
+        <style>
+            /* RESET + GLOBAL FONT */
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+
+            /* BODY BACKGROUND */
+            body {
+                background-color: #f0f9ff;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background-image:
+                    radial-gradient(
+                        circle at 10% 20%,
+                        rgba(176, 224, 230, 0.3) 0%,
+                        transparent 20%
+                    ),
+                    radial-gradient(circle at 90% 80%, rgba(135, 206, 235, 0.3) 0%, transparent 20%);
+            }
+
+            /* THEME & VOICE BUTTONS */
+            .theme-btn,
+            .voice-btn {
+                position: fixed;
+                top: 20px;
+                background: linear-gradient(to right, #3498db, #2ecc71);
+                border: none;
+                color: white;
+                font-size: 20px;
+                padding: 12px 15px;
+                border-radius: 50%;
+                cursor: pointer;
+                box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+            }
+
+            .theme-btn {
+                right: 20px;
+            }
+            .voice-btn {
+                right: 80px;
+            }
+
+            /* FORM CARD */
+            .container {
+                background: white;
+                padding: 40px;
+                width: 100%;
+                max-width: 450px;
+                border-radius: 25px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                text-align: center;
+                animation: fadeIn 1s ease;
+            }
+
+            /* TITLE */
+            .container h2 {
+                font-size: 2rem;
+                margin-bottom: 25px;
+                color: #2c3e50;
+                position: relative;
+            }
+
+            body.dark .container h2,
+            body.dark-mode .container h2 {
+                color: #ffffff;
+            }
+
+            .container h2::after {
+                content: '';
+                width: 120px;
+                height: 4px;
+                background: linear-gradient(to right, #3498db, #2ecc71);
+                display: block;
+                margin: 10px auto 0;
+                border-radius: 10px;
+            }
+
+            /* INPUT FIELDS */
+            form input,
+            form select {
+                width: 100%;
+                padding: 14px;
+                margin-bottom: 15px;
+                border-radius: 12px;
+                border: 1px solid #dcdde1;
+                font-size: 15px;
+                background: #f8fbff;
+                outline: none;
+                transition: border 0.3s ease;
+            }
+
+            form input:focus,
+            form select:focus {
+                border: 2px solid #3498db;
+            }
+
+            .phone-hint {
+                display: block;
+                margin: -8px 0 14px;
+                color: #526a70;
+                font-size: 0.82rem;
+                line-height: 1.4;
+                text-align: left;
+            }
+
+            body.dark .phone-hint,
+            body.dark-mode .phone-hint {
+                color: #cbd5e1;
+            }
+
+            /* UPLOAD LABEL */
+            .upload-label {
+                display: block;
+                text-align: left;
+                font-size: 14px;
+                margin-bottom: 8px;
+                color: #555;
+            }
+
+            /* SUBMIT BUTTON */
+            form button {
+                width: 100%;
+                padding: 15px;
+                border-radius: 50px;
+                border: none;
+                background: linear-gradient(to right, #3498db, #2ecc71);
+                color: white;
+                font-size: 18px;
+                font-weight: 600;
+                cursor: pointer;
+                box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+                transition: all 0.3s ease;
+            }
+
+            form button:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 28px rgba(52, 152, 219, 0.5);
+            }
+
+            /* LOGIN TEXT */
+            .container p {
+                margin-top: 20px;
+                font-size: 14px;
+                color: #7f8c8d;
+            }
+
+            .container a {
+                color: #3498db;
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+            .container a:hover {
+                text-decoration: underline;
+            }
+
+            /* ANIMATION */
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(15px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* MOBILE RESPONSIVE */
+            @media (max-width: 500px) {
+                .container {
+                    padding: 30px 20px;
+                }
+            }
+        </style>
+        <link rel="stylesheet" href="llamacare-brand.css" />
+    </head>
+
+    <body class="registration-page">
+        <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+            <img src="llamacare-logo.png" alt="" width="490" height="226" />
+        </a>
+
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark mode">
+            🌙
+        </button>
+        <button
+            id="voiceAssist"
+            class="voice-btn"
+            type="button"
+            aria-label="Enable Voice Assistance"
+        >
+            Enable Voice Assistance
+        </button>
+        <select
+            id="languageSelect"
+            class="language-select"
+            aria-label="Select patient language"
+        ></select>
+        <span
+            id="voiceState"
+            role="status"
+            aria-live="polite"
+            style="position: fixed; top: 78px; right: 20px"
+        ></span>
+
+        <div class="container">
+            <h2>Create Patient Account</h2>
+
+            <form id="registerForm" method="post">
+                <label class="upload-label" for="name">First name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    autocomplete="given-name"
+                    required
+                    minlength="2"
+                    maxlength="80"
+                />
+
+                <label class="upload-label" for="surname">Surname</label>
+                <input
+                    type="text"
+                    id="surname"
+                    name="surname"
+                    autocomplete="family-name"
+                    required
+                    minlength="2"
+                    maxlength="80"
+                />
+
+                <label class="upload-label" for="identifierType"> ID or passport type </label>
+
+                <select id="identifierType" name="identifierType" required>
+                    <option value="sa_id">South African ID (13 digits)</option>
+                    <option value="passport">Passport number</option>
+                </select>
+
+                <label class="upload-label" for="identifier"> ID or passport number </label>
+
+                <input
+                    type="text"
+                    id="identifier"
+                    name="identifier"
+                    autocomplete="off"
+                    required
+                    maxlength="20"
+                />
+
+                <label class="upload-label" for="phone">Mobile number</label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="0821234567 or +27821234567"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    maxlength="25"
+                    required
+                    aria-describedby="phoneHint"
+                />
+
+                <small class="phone-hint" id="phoneHint">                    SMS verification will be added later. This number is saved with your account.
+                </small>
+
+                <div id="otpSection" hidden>
+                    <label class="upload-label" for="otpCode"> SMS verification code </label>
+
+                    <input
+                        type="text"
+                        id="otpCode"
+                        name="otpCode"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        placeholder="Enter 6-digit code"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        title="Enter the 6-digit SMS verification code."
+                    />
+                </div>
+
+                <p id="registerStatus" role="status" aria-live="polite"></p>
+
+                <button type="submit" id="registerButton">Register</button>
+            </form>
+
+            <p>Already have an account? <a href="login.html">Login</a></p>
+        </div>
+
+        <script src="llamacare-core.js"></script>
+        <script src="llamacare-ui.js"></script>
+        <script src="register.js"></script>
+    </body>
+</html>

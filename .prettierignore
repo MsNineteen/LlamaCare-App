@@ -1,0 +1,9 @@
+node_modules/
+.netlify/
+private/
+migrations/
+coverage/
+dist/
+build/
+*.sqlite
+*.sqlite-*

@@ -1,0 +1,23 @@
+{
+  "name": "llamacare-prototype",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5 <25"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/llamacare.test.js",
+    "format": "prettier --write \"public/index.html\"",
+    "format:check": "prettier --check \"public/index.html\"",
+    "db:migrate": "node scripts/migrate.js",
+    "db:copy:preview": "node scripts/migrate-sqlite-to-postgres.js",
+    "db:copy": "node scripts/migrate-sqlite-to-postgres.js --apply"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

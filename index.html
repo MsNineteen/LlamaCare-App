@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>LlamaCare - Where understanding meets comfort</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+
+            body {
+                background-color: #f0f9ff;
+                color: #2c3e50;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background-image:
+                    radial-gradient(
+                        circle at 10% 20%,
+                        rgba(176, 224, 230, 0.3) 0%,
+                        transparent 20%
+                    ),
+                    radial-gradient(circle at 90% 80%, rgba(135, 206, 235, 0.3) 0%, transparent 20%);
+            }
+
+            .container {
+                max-width: 1200px;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: space-between;
+                min-height: 90vh;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 2rem;
+                width: 100%;
+            }
+
+            .welcome-text {
+                font-size: 1.8rem;
+                color: #3498db;
+                margin-bottom: 1rem;
+                font-weight: 600;
+                letter-spacing: 1px;
+            }
+
+            .app-name {
+                font-size: 4.5rem;
+                color: #2c3e50;
+                margin-bottom: 1.5rem;
+                font-weight: 700;
+                position: relative;
+                display: inline-block;
+            }
+
+            .app-name::after {
+                content: '';
+                position: absolute;
+                bottom: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 200px;
+                height: 5px;
+                background: linear-gradient(to right, #3498db, #2ecc71);
+                border-radius: 5px;
+            }
+
+            .tagline {
+                font-size: 1.6rem;
+                color: #7f8c8d;
+                font-style: italic;
+                margin-bottom: 3rem;
+                font-weight: 400;
+                max-width: 600px;
+                line-height: 1.5;
+                padding: 0 20px;
+            }
+
+            .main-content {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 3rem;
+                width: 100%;
+                margin-bottom: 2rem;
+            }
+
+            .features {
+                flex: 1;
+                min-width: 300px;
+                max-width: 500px;
+                background-color: white;
+                border-radius: 20px;
+                padding: 2rem;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            }
+
+            .features h2 {
+                color: #2c3e50;
+                margin-bottom: 1.5rem;
+                font-size: 1.8rem;
+                border-bottom: 2px solid #3498db;
+                padding-bottom: 0.5rem;
+            }
+
+            .feature-list {
+                list-style-type: none;
+            }
+
+            .feature-list li {
+                padding: 1rem 0;
+                border-bottom: 1px solid #ecf0f1;
+                display: flex;
+                align-items: center;
+            }
+
+            .feature-list li:last-child {
+                border-bottom: none;
+            }
+
+            .feature-list i {
+                color: #3498db;
+                margin-right: 15px;
+                font-size: 1.2rem;
+            }
+
+            .login-section {
+                text-align: center;
+                margin-top: 2rem;
+                width: 100%;
+            }
+
+            .login-button {
+                background: linear-gradient(to right, #3498db, #2ecc71);
+                color: white;
+                border: none;
+                padding: 1.2rem 3rem;
+                font-size: 1.4rem;
+                font-weight: 600;
+                border-radius: 50px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+                letter-spacing: 1px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 280px;
+            }
+
+            .login-button:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(52, 152, 219, 0.5);
+            }
+
+            .login-button:active {
+                transform: translateY(0);
+            }
+
+            .login-button i {
+                margin-left: 10px;
+                transition: transform 0.3s ease;
+            }
+
+            .login-button:hover i {
+                transform: translateX(5px);
+            }
+
+            .footer {
+                margin-top: 3rem;
+                text-align: center;
+                color: #7f8c8d;
+                font-size: 0.9rem;
+                width: 100%;
+                padding-top: 1.5rem;
+                border-top: 1px solid #ecf0f1;
+            }
+
+            .app-badges {
+                display: flex;
+                justify-content: center;
+                gap: 1rem;
+                margin-top: 1rem;
+            }
+
+            .badge {
+                background-color: #ecf0f1;
+                padding: 0.5rem 1rem;
+                border-radius: 20px;
+                font-size: 0.8rem;
+                color: #2c3e50;
+            }
+
+            /* Responsive adjustments */
+            @media (max-width: 768px) {
+                .app-name {
+                    font-size: 3.5rem;
+                }
+
+                .tagline {
+                    font-size: 1.4rem;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .app-name {
+                    font-size: 2.8rem;
+                }
+
+                .welcome-text {
+                    font-size: 1.5rem;
+                }
+
+                .tagline {
+                    font-size: 1.2rem;
+                }
+
+                .login-button {
+                    padding: 1rem 2rem;
+                    font-size: 1.2rem;
+                    min-width: 250px;
+                }
+
+                .features {
+                    padding: 1.5rem;
+                }
+            }
+        </style>
+        <link rel="stylesheet" href="homepage.css" />
+        <link rel="stylesheet" href="llamacare-brand.css" />
+    </head>
+    <body class="home-page">
+        <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+            <img src="llamacare-logo.png" alt="" width="490" height="226" />
+        </a>
+        <div class="container">
+            <div class="utility-bar" aria-label="Display and language settings">
+                <button
+                    class="utility-control theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-pressed="false"
+                >
+                    <span aria-hidden="true">◐</span> <span id="themeLabel">Dark mode</span>
+                </button>
+                <div class="language-control">
+                    <label for="languageSelect">Language</label>
+                    <select class="utility-control" id="languageSelect"></select>
+                </div>
+            </div>
+
+            <header class="header">
+                <div class="welcome-text">Welcome to</div>
+                <h1 class="app-name">LlamaCare</h1>
+                <p class="tagline">Where understanding meets comfort</p>
+            </header>
+
+            <main class="main-content">
+                <div class="doctor-illustration">
+                    <img
+                        src="llamacare-doctor.svg"
+                        alt="A friendly young adult doctor with light brown skin, glasses, a white coat and stethoscope, gently waving."
+                        width="420"
+                        height="400"
+                    />
+                </div>
+
+                <div class="features">
+                    <h2>Your Health Companion</h2>
+                    <p class="feature-intro">
+                        Support for patients as they prepare for and navigate care.
+                    </p>
+                    <ul class="feature-list">
+                        <li>
+                            <i class="fas fa-user-injured" aria-hidden="true"></i
+                            ><span class="feature-copy"
+                                ><strong>WaitMate</strong
+                                ><span class="feature-description"
+                                    >Pre-consult patient interview summary and condition
+                                    overview.</span
+                                ></span
+                            >
+                        </li>
+                        <li>
+                            <i class="fas fa-language" aria-hidden="true"></i
+                            ><span class="feature-copy"
+                                ><strong>LingoPrep</strong
+                                ><span class="feature-description"
+                                    >Consent forms explained in accessible language.</span
+                                ></span
+                            >
+                        </li>
+                        <li>
+                            <i class="fas fa-calendar-check" aria-hidden="true"></i
+                            ><span class="feature-copy"
+                                ><strong>Pre-op Prep</strong
+                                ><span class="feature-description"
+                                    >General surgery preparation information.</span
+                                ></span
+                            >
+                        </li>
+                        <li>
+                            <i class="fas fa-heart" aria-hidden="true"></i
+                            ><span class="feature-copy"
+                                ><strong>Anaesthesia Buddy</strong
+                                ><span class="feature-description"
+                                    >Calming support before surgery.</span
+                                ></span
+                            >
+                        </li>
+                        <li>
+                            <i class="fas fa-hand-holding-medical" aria-hidden="true"></i
+                            ><span class="feature-copy"
+                                ><strong>CareRoom</strong
+                                ><span class="feature-description"
+                                    >General post-operative guidance.</span
+                                ></span
+                            >
+                        </li>
+                        <li>
+                            <i class="fas fa-notes-medical" aria-hidden="true"></i
+                            ><span class="feature-copy"
+                                ><strong>Patient information</strong
+                                ><span class="feature-description"
+                                    >A clear overview of information shared during care.</span
+                                ></span
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </main>
+
+            <nav class="login-section" aria-label="Sign in options">
+                <a class="login-button" id="loginBtn" href="login.html">
+                    Patient Login / Check In <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="staff-link" href="staff-login.html">Healthcare Staff Portal</a>
+            </nav>
+            <div class="accessibility-dock" aria-label="Accessibility assistance">
+                <button
+                    class="accessibility-button"
+                    type="button"
+                    id="blindAssistance"
+                    aria-label="I am blind. Listen to homepage information and navigation assistance."
+                    aria-pressed="false"
+                >
+                    <svg
+                        aria-hidden="true"
+                        width="21"
+                        height="21"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>I am blind</span>
+                </button>
+                <button
+                    class="accessibility-button secondary"
+                    type="button"
+                    id="signLanguageAssistance"
+                    aria-haspopup="dialog"
+                >
+                    <svg
+                        aria-hidden="true"
+                        width="21"
+                        height="21"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M8 11V5a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v9c0 4-2 7-7 7h-1c-2 0-3.5-.8-5-2.5L3 14a2 2 0 0 1 3-2l2 2"
+                        />
+                    </svg>
+                    <span>Sign Language Assistance</span>
+                </button>
+            </div>
+            <footer class="footer">
+                <p>LlamaCare &copy; 2025. All rights reserved.</p>
+                <p>Development and deployment previews use fictional patient information only.</p>
+                <p>
+                    Do not enter real patient information until production privacy and security
+                    controls are configured.
+                </p>
+            </footer>
+        </div>
+        <span
+            class="accessibility-status"
+            id="accessibilityStatus"
+            role="status"
+            aria-live="polite"
+        ></span>
+
+        <dialog
+            class="accessibility-dialog"
+            id="signLanguageDialog"
+            aria-labelledby="signLanguageTitle"
+        >
+            <h2 id="signLanguageTitle">Sign Language Assistance</h2>
+            <p>
+                Live sign-language interpretation is not available in this preview. Please contact
+                your healthcare provider directly to arrange an interpreter.
+            </p>
+            <button class="dialog-close" type="button" id="closeSignLanguageDialog">Close</button>
+        </dialog>
+
+        <script src="llamacare-core.js"></script>
+        <script src="homepage.js"></script>
+    </body>
+</html>

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>LlamaCare - WaitMate Summary</title>
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+    /* Color variables matching the homepage */
+    :root {
+        --primary-blue: #3498db;
+        --secondary-green: #2ecc71;
+        --dark-text: #2c3e50;
+        --light-text: #7f8c8d;
+        --background: #f0f9ff;
+        --white: #ffffff;
+        --card-bg: #ffffff;
+        --input-border: #ecf0f1;
+        --input-focus: #3498db;
+        --success-color: #2ecc71;
+        --warning-color: #f39c12;
+        --notification-color: #e74c3c;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+        background-color: var(--background);
+        color: var(--dark-text);
+        min-height: 100vh;
+        padding: 20px;
+        background-image: 
+            radial-gradient(circle at 10% 20%, rgba(176, 224, 230, 0.3) 0%, transparent 20%),
+            radial-gradient(circle at 90% 80%, rgba(135, 206, 235, 0.3) 0%, transparent 20%);
+    }
+    
+    .container1 {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    /* Header styling */
+     .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--secondary-green);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary-blue), var(--secondary-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            align-items: right;  
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+    .header1 {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid var(--primary-blue);
+    }
+    
+    .header1 h1 {
+        font-size: 2.5rem;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .header1 p {
+        color: var(--light-text);
+        font-size: 1.1rem;
+    }
+    
+    /* Patient info banner */
+    .patient-banner {
+        background: linear-gradient(to right, var(--primary-blue), var(--secondary-green));
+        color: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+    }
+    
+    .patient-info h2 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .patient-info p {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+    
+    .patient-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--primary-blue);
+    }
+    
+    /* Summary container */
+    .summary-container {
+        background-color: var(--card-bg);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        position: relative;
+    }
+    
+    .summary-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--input-border);
+    }
+    
+    .summary-header h2 {
+        font-size: 1.8rem;
+        color: var(--dark-text);
+    }
+    
+    .summary-status {
+        background-color: var(--secondary-green);
+        color: white;
+        padding: 0.5rem 1.2rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    /* Summary content */
+    .summary-content {
+        line-height: 1.6;
+        font-size: 1.1rem;
+        color: var(--dark-text);
+        margin-bottom: 2rem;
+    }
+    
+    .summary-content p {
+        margin-bottom: 1rem;
+    }
+    
+    /* Edit summary area */
+    .edit-summary {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px dashed var(--input-border);
+    }
+    
+    .edit-summary h3 {
+        margin-bottom: 1rem;
+        color: var(--dark-text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .edit-summary h3 i {
+        color: var(--primary-blue);
+    }
+    
+    textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 1rem;
+        border: 1px solid var(--input-border);
+        border-radius: 10px;
+        font-size: 1rem;
+        color: var(--dark-text);
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        resize: vertical;
+        margin-bottom: 1rem;
+    }
+    
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    /* Button container */
+    .button-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 200px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(to right, var(--primary-blue), var(--secondary-green));
+        color: white;
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(52, 152, 219, 0.5);
+    }
+    
+    .btn-secondary {
+        background-color: white;
+        color: var(--primary-blue);
+        border: 2px solid var(--primary-blue);
+    }
+    
+    .btn-secondary:hover {
+        background-color: #f0f9ff;
+    }
+    
+    .btn-disabled {
+        background-color: var(--light-text);
+        color: white;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    
+    .btn-disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
+    
+    /* Doctor notification */
+    .doctor-notification {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        max-width: 350px;
+        z-index: 1000;
+        border-left: 5px solid var(--secondary-green);
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    .notification-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 0.8rem;
+    }
+    
+    .notification-header i {
+        color: var(--secondary-green);
+        font-size: 1.5rem;
+    }
+    
+    .notification-header h3 {
+        color: var(--dark-text);
+    }
+    
+    .notification-content {
+        color: var(--light-text);
+        line-height: 1.5;
+    }
+    
+    .notification-time {
+        color: var(--primary-blue);
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+    
+    .close-notification {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: none;
+        border: none;
+        color: var(--light-text);
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+    
+    /* Popup modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .modal-content {
+        background-color: white;
+        border-radius: 20px;
+        padding: 3rem;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        animation: popIn 0.4s ease-out;
+    }
+    
+    .modal-icon {
+        font-size: 4rem;
+        color: var(--secondary-green);
+        margin-bottom: 1.5rem;
+    }
+    
+    .modal-content h2 {
+        color: var(--dark-text);
+        margin-bottom: 1rem;
+    }
+    
+    .modal-content p {
+        color: var(--light-text);
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+        line-height: 1.5;
+    }
+    
+    /* Animations */
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes popIn {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2rem;
+        }
+        
+        .patient-banner {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .button-container {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn {
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .doctor-notification {
+            left: 20px;
+            right: 20px;
+            max-width: none;
+        }
+    }
+</style>
+        <link rel="stylesheet" href="llamacare-brand.css">
+    </head>
+    <body>
+        <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+            <img src="llamacare-logo.png" alt="" width="490" height="226">
+        </a>
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>LlamaCare</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">JS</div>
+                    <div>
+                        <div id="userName"></div>
+                        <div
+                            style="font-size: 0.9rem; color: var(--light-text);">Patient</div>
+                    </div>
+                </div>
+             </div>
+                <div class="container1">
+                    <!-- Header -->
+                    <div class="header1">
+                    </div>
+                    <h1 id="patientName">WaitMate Summary</h1>
+                    <p>Review and submit your medical summary for your
+                        doctor</p>
+                </div>
+
+                <!-- Patient Info Banner -->
+                <div class="patient-banner">
+                    <div class="patient-info">
+                        <h2 id="dynamicPatientName"></h2>
+                        <p>Patient ID: <span id="patientId"></span> | Age:
+                            <span id="patientAge">Not provided</span> | Last Updated:
+                            <span id="lastUpdated"></span></p>
+                    </div>
+                    <div class="patient-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                </div>
+
+                <div id="dobRequest" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem; border: 1px solid var(--input-border); border-radius: 12px; background: var(--card-bg);">
+                    <p style="margin-bottom: 0.75rem;">Please add your date of birth so your age can be calculated correctly.</p>
+                    <label for="summaryDateOfBirth">Date of birth</label>
+                    <input type="date" id="summaryDateOfBirth" required>
+                    <button id="saveDateOfBirth" class="btn btn-secondary" type="button">Save date of birth</button>
+                </div>
+
+            <!-- AI Generated Summary -->
+            <div class="summary-container">
+                <div class="summary-header">
+                    <h2>Pre-consultation Summary</h2>
+                    <div class="summary-status">Ready for Review</div>
+                </div>
+
+                <div class="summary-content" id="summaryContent">
+                </div>
+
+                <!-- Edit Summary Section -->
+                <div class="edit-summary">
+                    <h3><i class="fas fa-edit"></i> Edit Your Summary</h3>
+                    <p style="color: var(--light-text); margin-bottom: 1rem;">If
+                        anything in the summary is incorrect or you'd like to
+                        add additional information, please edit below:</p>
+                    <textarea id="summaryEdit"
+                        placeholder="Your answers from the pre-consultation form will appear here."></textarea>
+
+                    <div style="display: flex; gap: 10px; margin-top: 1rem;">
+                        <button id="saveEdit" class="btn btn-secondary"
+                            style="padding: 0.7rem 1.5rem; font-size: 1rem;">
+                            <i class="fas fa-save"></i> Save Edits
+                        </button>
+                        <button id="resetEdit" class="btn btn-secondary"
+                            style="padding: 0.7rem 1.5rem; font-size: 1rem;">
+                            <i class="fas fa-undo"></i> Reset to Original
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Button Container -->
+            <div class="button-container">
+                <button id="submitSummary" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Summary
+                </button>
+                <button id="goToDashboard" class="btn btn-secondary"
+                    style="display: none;">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <p>The care team is not notified automatically by this preview. Contact your clinic directly if you need help.</p>
+
+        <!-- Popup Modal -->
+        <div class="modal" id="successModal">
+            <div class="modal-content">
+                <div class="modal-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>Summary Saved</h2>
+                <p id="modalMessage">Your WaitMate summary is saved to your account.</p>
+                <button id="closeModal" class="btn btn-primary"
+                    style="margin-top: 1.5rem;">
+                    Continue
+                </button>
+            </div>
+        </div>
+
+        <script src="llamacare-core.js"></script>
+        <script src="llamacare-ui.js"></script>
+        <script>
+        (async function () {
+        const authenticatedPatient = await LlamaCare.requirePatient();
+        if (!authenticatedPatient) return;
+        const visitsResult = await LlamaCare.api("/api/patient/visits");
+        const visit = visitsResult.visits[0];
+        if (!visit) {
+            window.location.replace("waitmate.html");
+            return;
+        }
+
+        const summaryContent = document.getElementById("summaryContent");
+        const summaryEdit = document.getElementById("summaryEdit");
+        const saveEditBtn = document.getElementById("saveEdit");
+        const resetEditBtn = document.getElementById("resetEdit");
+        const submitBtn = document.getElementById("submitSummary");
+        const goToDashboardBtn = document.getElementById("goToDashboard");
+        const successModal = document.getElementById("successModal");
+        const summaryAnswers = visit.answers || {};
+
+        function ageOnDate(dateOfBirth) {
+            if (!dateOfBirth) return null;
+            const birthDate = new Date(dateOfBirth + "T00:00:00");
+            const today = new Date();
+            if (Number.isNaN(birthDate.getTime()) || birthDate > today) return null;
+            let age = today.getFullYear() - birthDate.getFullYear();
+            if (today.getMonth() < birthDate.getMonth() ||
+                (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        function createSummary() {
+            const allergies = Array.isArray(summaryAnswers.q6)
+                ? summaryAnswers.q6.join(", ")
+                : String(summaryAnswers.q6 || "");
+            return [
+                `Session type: ${visit.sessionType || "Not provided"}`,
+                `Primary concern: ${summaryAnswers.q1 || "Not provided"}`,
+                `Duration: ${summaryAnswers.q2 || "Not provided"}`,
+                `Change in symptoms: ${summaryAnswers.q3 || "Not provided"}`,
+                `Pain rating: ${summaryAnswers.q4 ? `${summaryAnswers.q4}/10` : "Not provided"}`,
+                `Medication taken: ${summaryAnswers.q5 || "Not provided"}`,
+                `Allergies: ${allergies || "Not provided"}`,
+                `Ongoing health conditions: ${summaryAnswers.q7 || "Not provided"}`
+            ].join("\n\n");
+        }
+
+        function renderSummary(text) {
+            summaryContent.replaceChildren();
+            text.split(/\n+/).filter(Boolean).forEach(line => {
+                const paragraph = document.createElement("p");
+                const separator = line.indexOf(":");
+                if (separator > 0) {
+                    const label = document.createElement("strong");
+                    label.textContent = line.slice(0, separator + 1);
+                    paragraph.append(label, document.createTextNode(line.slice(separator + 1)));
+                } else {
+                    paragraph.textContent = line;
+                }
+                summaryContent.appendChild(paragraph);
+            });
+        }
+
+        const originalSummary = createSummary();
+        const patientName = authenticatedPatient.name;
+        document.getElementById("userAvatar").textContent =
+            patientName.split(/\s+/).map(part => part[0] || "").join("").toUpperCase();
+        document.getElementById("userName").textContent = patientName;
+        document.getElementById("patientName").textContent = `${patientName}'s WaitMate Summary`;
+        document.getElementById("dynamicPatientName").textContent = patientName;
+        document.getElementById("patientId").textContent = authenticatedPatient.id;
+        document.getElementById("lastUpdated").textContent = visit.submittedAt
+            ? new Date(visit.submittedAt).toLocaleString()
+            : "Not available";
+        document.getElementById("modalMessage").textContent =
+            `Your summary is saved to your account. This preview does not notify a clinician.`;
+
+        const patientAge = ageOnDate(authenticatedPatient.dateOfBirth);
+        document.getElementById("patientAge").textContent =
+            patientAge === null ? "Not provided" : String(patientAge);
+        if (patientAge === null) {
+            const dobRequest = document.getElementById("dobRequest");
+            const dateInput = document.getElementById("summaryDateOfBirth");
+            dateInput.max = new Date().toISOString().slice(0, 10);
+            dobRequest.style.display = "block";
+            document.getElementById("saveDateOfBirth").addEventListener("click", async () => {
+                if (!dateInput.value || ageOnDate(dateInput.value) === null) {
+                    alert("Enter a valid date of birth that is not in the future.");
+                    return;
+                }
+                try {
+                    await LlamaCare.api("/api/patient/me", {
+                        method: "PATCH",
+                        body: JSON.stringify({ dateOfBirth: dateInput.value })
+                    });
+                    document.getElementById("patientAge").textContent = String(ageOnDate(dateInput.value));
+                    dobRequest.style.display = "none";
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+        }
+
+        summaryEdit.value = visit.summary || originalSummary;
+        renderSummary(summaryEdit.value);
+        saveEditBtn.addEventListener("click", async () => {
+            renderSummary(summaryEdit.value);
+            try {
+                await LlamaCare.api(`/api/patient/visits/${encodeURIComponent(visit.id)}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ summary: summaryEdit.value })
+                });
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+        resetEditBtn.addEventListener("click", async () => {
+            summaryEdit.value = originalSummary;
+            renderSummary(originalSummary);
+            try {
+                await LlamaCare.api(`/api/patient/visits/${encodeURIComponent(visit.id)}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ summary: originalSummary })
+                });
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+        submitBtn.addEventListener("click", async () => {
+            try {
+                await LlamaCare.api(`/api/patient/visits/${encodeURIComponent(visit.id)}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ summary: summaryEdit.value })
+                });
+                successModal.style.display = "flex";
+                submitBtn.style.display = "none";
+                goToDashboardBtn.style.display = "flex";
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+        document.getElementById("closeModal").addEventListener("click", () => {
+            successModal.style.display = "none";
+        });
+        goToDashboardBtn.addEventListener("click", () => {
+            window.location.href = "dashboard2.html";
+        });
+        })().catch(error => {
+            console.error("Could not load the WaitMate summary.", error);
+            alert("The WaitMate summary could not be loaded. Please try again.");
+        });
+        </script>
+    </body>
+</html>

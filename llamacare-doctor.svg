@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 400" role="img" aria-labelledby="doctor-title doctor-desc">
+  <title id="doctor-title">Young adult LlamaCare doctor character</title>
+  <desc id="doctor-desc">A friendly young adult light-brown-skinned doctor with bright eyes, glasses, a white coat and a stethoscope, gently waving.</desc>
+  <defs>
+    <linearGradient id="coat" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#eaf4f8"/>
+    </linearGradient>
+    <linearGradient id="scrubs" x1="0" x2="1">
+      <stop offset="0" stop-color="#1676b8"/>
+      <stop offset="1" stop-color="#258b62"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="211" cy="374" rx="132" ry="15" fill="#204b63" opacity=".12"/>
+  <g id="body">
+    <path d="M106 365c5-67 29-112 78-126h54c50 14 74 59 78 126z" fill="url(#coat)" stroke="#c7dce5" stroke-width="4"/>
+    <path d="M174 244l37 42 39-42-13-22h-53z" fill="url(#scrubs)"/>
+    <path d="M210 286l-20 79h42l-20-79" fill="#fff" stroke="#d7e5eb" stroke-width="2"/>
+    <path d="M149 259l-25 43 23 16 26-44M270 259l25 43-23 16-26-44" fill="#fff" stroke="#c7dce5" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M164 301v42h32l8-40M256 301v42h-32l-8-40" fill="#f3f8fa" stroke="#d7e5eb" stroke-width="3"/>
+    <path d="M160 246c1 43 22 60 51 60s50-17 51-60" fill="none" stroke="#294d5f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M160 246c-6 28-5 58-5 79" fill="none" stroke="#294d5f" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="155" cy="330" r="11" fill="#258b62" stroke="#294d5f" stroke-width="4"/>
+    <path d="M145 318l-12 5 12 7M278 319h13v17h-13" fill="#fff" stroke="#c7dce5" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M201 302h18v13h-18z" fill="#d8eff7"/>
+  </g>
+  <g id="head">
+    <path d="M145 92c4-48 38-72 72-72 41 0 71 30 72 77l-8 43H150z" fill="#302b2a"/>
+    <path d="M151 94c0-38 25-64 61-64s62 26 62 64v54c0 44-27 74-62 74s-61-30-61-74z" fill="#b9784f"/>
+    <path d="M146 118c-13 0-17 9-14 23 2 10 8 18 18 17M278 118c13 0 17 9 14 23-2 10-8 18-18 17" fill="#b9784f"/>
+    <path d="M150 103c5-38 31-58 60-58 18 0 31 7 41 20 7 8 12 19 13 31-14-10-28-15-43-13-11 2-21-3-33-1-14 2-25 10-38 21" fill="#302b2a"/>
+    <path d="M172 116c8-5 17-5 25 1M226 117c8-5 17-5 25 1" fill="none" stroke="#402e29" stroke-width="4" stroke-linecap="round"/>
+    <g fill="none" stroke="#263b49" stroke-width="4">
+      <rect x="168" y="119" width="34" height="25" rx="9"/>
+      <rect x="221" y="119" width="34" height="25" rx="9"/>
+      <path d="M202 130h19M168 127l-8-3M255 127l8-3"/>
+    </g>
+    <circle cx="185" cy="131" r="4" fill="#243744"/>
+    <circle cx="238" cy="131" r="4" fill="#243744"/>
+    <circle cx="186" cy="130" r="1.2" fill="#fff"/>
+    <circle cx="239" cy="130" r="1.2" fill="#fff"/>
+    <path d="M211 137l-4 17 9 3" fill="none" stroke="#8e563d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M186 171c15 21 37 21 52 0" fill="none" stroke="#713f37" stroke-width="4" stroke-linecap="round"/>
+    <path d="M191 173c12 13 29 13 42 0" fill="#fff3ee"/>
+    <circle cx="171" cy="158" r="8" fill="#d68c68" opacity=".55"/>
+    <circle cx="251" cy="158" r="8" fill="#d68c68" opacity=".55"/>
+  </g>
+  <g id="wave-arm">
+    <path d="M287 279c20-11 38-29 48-49l-20-12c-12 16-26 25-42 32z" fill="#fff" stroke="#c7dce5" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M321 222c8-12 15-24 19-38l11-3 6 9c-2 12-6 24-12 35l-5 17-20-11z" fill="#b9784f" stroke="#8d573f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M342 184l-2-16c0-5 7-6 9-1l4 14M350 184l2-19c1-5 8-4 8 2l-1 19M359 187l6-15c2-5 9-2 7 3l-5 19M338 188l-8-9c-4-4-9 1-6 5l11 15" fill="#b9784f" stroke="#8d573f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <style>
+    #wave-arm {
+      transform-box: view-box;
+      transform-origin: 292px 279px;
+      animation: friendly-wave 3.4s ease-in-out infinite;
+    }
+    @keyframes friendly-wave {
+      0%, 72%, 100% { transform: rotate(0deg); }
+      78% { transform: rotate(-9deg); }
+      84% { transform: rotate(5deg); }
+      90% { transform: rotate(-7deg); }
+      96% { transform: rotate(0deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #wave-arm { animation: none; }
+    }
+  </style>
+</svg>

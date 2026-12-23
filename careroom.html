@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LlamaCare - Post-Op Guidance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Color variables for light mode */
+        :root {
+            --primary-blue: #3498db;
+            --secondary-green: #2ecc71;
+            --dark-text: #2c3e50;
+            --light-text: #7f8c8d;
+            --background: #f0f9ff;
+            --white: #ffffff;
+            --input-border: #ecf0f1;
+            --input-focus: #3498db;
+            --card-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --gradient-bg: linear-gradient(to right, #3498db, #2ecc71);
+            --warning-red: #e74c3c;
+            --recovery-purple: #9b59b6;
+            --timeline-teal: #1abc9c;
+        }
+        
+        /* Dark mode variables */
+        .dark-mode {
+            --primary-blue: #2980b9;
+            --secondary-green: #27ae60;
+            --dark-text: #ecf0f1;
+            --light-text: #bdc3c7;
+            --background: #1a1a2e;
+            --white: #2c3e50;
+            --input-border: #34495e;
+            --input-focus: #3498db;
+            --card-bg: #2c3e50;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --gradient-bg: linear-gradient(to right, #2980b9, #27ae60);
+            --warning-red: #c0392b;
+            --recovery-purple: #8e44ad;
+            --timeline-teal: #16a085;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--dark-text);
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(52, 152, 219, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(155, 89, 182, 0.1) 0%, transparent 20%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            letter-spacing: 1px;
+        }
+        
+        /* Patient info and controls */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .patient-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .patient-name {
+            font-weight: 600;
+            color: var(--dark-text);
+            font-size: 1.1rem;
+        }
+        
+        .mode-toggle {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .mode-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .page-title h1 {
+            font-size: 2.2rem;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-title p {
+            font-size: 1.2rem;
+            color: var(--light-text);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Database Info Section */
+        .database-section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2.5rem;
+        }
+        
+        .database-section h2 {
+            color: var(--dark-text);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 0.5rem;
+        }
+        
+        .patient-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-card {
+            background-color: rgba(52, 152, 219, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .detail-card.recovery {
+            border-left-color: var(--recovery-purple);
+            background-color: rgba(155, 89, 182, 0.05);
+        }
+        
+        .detail-card.warning {
+            border-left-color: var(--warning-red);
+            background-color: rgba(231, 76, 60, 0.05);
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: var(--light-text);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .detail-value {
+            color: var(--dark-text);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        /* Post-Op Timeline */
+        .timeline-section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-header h2 {
+            color: var(--dark-text);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .llama-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--gradient-bg);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .timeline-container {
+            position: relative;
+            padding: 2rem 0;
+        }
+        
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 30px;
+            width: 4px;
+            background-color: var(--timeline-teal);
+            border-radius: 2px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 70px;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .timeline-icon {
+            position: absolute;
+            left: 20px;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--timeline-teal);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            z-index: 1;
+        }
+        
+        .timeline-content {
+            background-color: rgba(26, 188, 156, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        
+        .timeline-time {
+            font-weight: 700;
+            color: var(--timeline-teal);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+        }
+        
+        .timeline-description {
+            color: var(--light-text);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .timeline-instructions {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--input-border);
+        }
+        
+        .instruction-list {
+            list-style-type: none;
+        }
+        
+        .instruction-list li {
+            padding: 0.5rem 0;
+            color: var(--dark-text);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+        
+        .instruction-list li i {
+            color: var(--timeline-teal);
+            margin-top: 0.2rem;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+            min-width: 200px;
+            justify-content: center;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(52, 152, 219, 0.5);
+        }
+        
+        .action-btn.wound-care {
+            background: linear-gradient(to right, var(--recovery-purple), var(--timeline-teal));
+            box-shadow: 0 8px 20px rgba(155, 89, 182, 0.4);
+        }
+        
+        .action-btn.follow-up {
+            background: linear-gradient(to right, var(--warning-red), #e67e22);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        /* Symptom Survey Section */
+        .survey-section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2.5rem;
+        }
+        
+        .survey-section h2 {
+            color: var(--dark-text);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .survey-subtitle {
+            color: var(--light-text);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .survey-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .question-group {
+            background-color: rgba(52, 152, 219, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .answer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        .answer-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1rem;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .answer-option:hover {
+            border-color: var(--primary-blue);
+        }
+        
+        .answer-option.selected {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-color: var(--primary-blue);
+        }
+        
+        .severity-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .severity-low {
+            background-color: var(--secondary-green);
+        }
+        
+        .severity-medium {
+            background-color: #f39c12;
+        }
+        
+        .severity-high {
+            background-color: var(--warning-red);
+        }
+        
+        /* Popup Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--light-text);
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--dark-text);
+        }
+        
+        .modal-title {
+            color: var(--dark-text);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+        
+        .modal-message {
+            color: var(--light-text);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .modal-btn {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* Wound Care Modal */
+        .wound-care-list {
+            list-style-type: none;
+            margin: 1.5rem 0;
+        }
+        
+        .wound-care-list li {
+            padding: 0.8rem 0;
+            color: var(--dark-text);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            border-bottom: 1px solid var(--input-border);
+        }
+        
+        .wound-care-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .wound-care-list li i {
+            color: var(--recovery-purple);
+            margin-top: 0.2rem;
+        }
+        
+        .disclaimer-box {
+            background-color: rgba(231, 76, 60, 0.05);
+            border-left: 4px solid var(--warning-red);
+            border-radius: 10px;
+            padding: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .disclaimer-box p {
+            color: var(--light-text);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Follow-up Calendar */
+        .calendar-view {
+            margin: 1.5rem 0;
+            background-color: rgba(52, 152, 219, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-month {
+            font-weight: 700;
+            color: var(--dark-text);
+            font-size: 1.3rem;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .calendar-nav-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 5px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--dark-text);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            color: var(--light-text);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 0.8rem 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-day:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .calendar-day.active {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+        
+        .calendar-day.appointment {
+            background-color: rgba(155, 89, 182, 0.1);
+            border: 1px solid var(--recovery-purple);
+        }
+        
+        /* Emergency Services */
+        .emergency-services {
+            background-color: rgba(231, 76, 60, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--warning-red);
+        }
+        
+        .emergency-services h4 {
+            color: var(--dark-text);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .emergency-services p {
+            color: var(--light-text);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .emergency-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .emergency-link {
+            background-color: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-decoration: none;
+            color: var(--dark-text);
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+        
+        .emergency-link:hover {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-color: var(--warning-red);
+            transform: translateY(-3px);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--input-border);
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+        
+        .footer-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--dark-text);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .header-controls {
+                justify-content: center;
+            }
+            
+            .page-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            .timeline-container::before {
+                left: 20px;
+            }
+            
+            .timeline-item {
+                padding-left: 60px;
+            }
+            
+            .timeline-icon {
+                left: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                font-size: 0.8rem;
+            }
+            
+            .emergency-links {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo-text {
+                font-size: 1.8rem;
+            }
+            
+            .page-title h1 {
+                font-size: 1.6rem;
+            }
+            
+            .timeline-item {
+                padding-left: 50px;
+            }
+            
+            .timeline-icon {
+                left: 5px;
+                width: 25px;
+                height: 25px;
+                font-size: 0.8rem;
+            }
+            
+            .calendar-day-header,
+            .calendar-day {
+                padding: 0.3rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="llamacare-brand.css">
+</head>
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="" width="490" height="226">
+    </a>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <i class="fas fa-heartbeat logo-icon"></i>
+                <h1 class="logo-text">LlamaCare</h1>
+            </div>
+            
+            <div class="header-controls">
+                <div class="patient-info">
+                    <div class="patient-avatar" id="patientAvatar"></div>
+                    <div class="patient-name" id="patientName">Patient</div>
+                </div>
+                
+                <button class="mode-toggle" id="modeToggle">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+            </div>
+        </header>
+        
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1>CareRoom - Post-Op Guidance</h1>
+            <p>General recovery information. This preview does not monitor symptoms or notify a care team.</p>
+        </div>
+        
+        <!-- Database Section -->
+        <div class="database-section">
+            <h2>Your Post-Operative Information</h2>
+            <div class="patient-details-grid">
+                <div class="detail-card">
+                    <div class="detail-label">Patient ID</div>
+                    <div class="detail-value" id="patientId">Not displayed</div>
+                    
+                    <div class="detail-label">Procedure</div>
+                    <div class="detail-value" id="procedure">No booking on file</div>
+                </div>
+                
+                <div class="detail-card recovery">
+                    <div class="detail-label">Surgery Date</div>
+                    <div class="detail-value" id="surgeryDate">Not available</div>
+                    
+                    <div class="detail-label">Days Since Surgery</div>
+                    <div class="detail-value" id="daysSince">Not available</div>
+                </div>
+                
+                <div class="detail-card warning">
+                    <div class="detail-label">Next Follow-up</div>
+                    <div class="detail-value" id="nextFollowUp">Not available</div>
+                    
+                    <div class="detail-label">Surgeon</div>
+                    <div class="detail-value" id="surgeon">Not available</div>
+                </div>
+            </div>
+            
+            <div class="llama-badge">
+                General recovery information
+            </div>
+        </div>
+        
+        <!-- Post-Op Timeline -->
+        <div class="timeline-section">
+            <div class="section-header">
+                <h2><i class="fas fa-clock"></i> Post-Op Timeline</h2>
+                <div class="llama-badge">
+                    <i class="fas fa-info-circle"></i> General recovery information
+                </div>
+            </div>
+            <p>Recovery varies by procedure and person. Follow your treating clinician's discharge instructions; this preview does not monitor symptoms or provide individual medical advice.</p>
+            
+            <div class="timeline-container">
+                <!-- Timeline Item 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-hourglass-start"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">First 24 Hours</div>
+                        <div class="timeline-title">Immediate Recovery</div>
+                        <div class="timeline-description">
+                            Follow the discharge instructions provided by your treating clinician.
+                        </div>
+                        
+                        <div class="timeline-instructions">
+                            <ul class="instruction-list">
+                                <li><i class="fas fa-capsules"></i> Take medicines only as directed by your clinician</li>
+                                <li><i class="fas fa-bed"></i> Ask your care team which activities are appropriate for you</li>
+                                <li><i class="fas fa-thermometer"></i> Use the symptom guidance provided at discharge</li>
+                                <li><i class="fas fa-tint"></i> Follow your clinician's instructions about eating and drinking</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Item 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">Days 2-7</div>
+                        <div class="timeline-title">Initial Healing Phase</div>
+                        <div class="timeline-description">
+                            Use your care team's instructions for wound care, activity, and follow-up.
+                        </div>
+                        
+                        <div class="timeline-instructions">
+                            <ul class="instruction-list">
+                                <li><i class="fas fa-band-aid"></i> Confirm wound-care steps with your treating team</li>
+                                <li><i class="fas fa-walking"></i> Ask when and how to resume activity</li>
+                                <li><i class="fas fa-utensils"></i> Follow any diet instructions you were given</li>
+                                <li><i class="fas fa-ban"></i> Ask your clinician about lifting and work restrictions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Item 3 -->
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">Weeks 2-4</div>
+                        <div class="timeline-title">Return to Normal Activities</div>
+                        <div class="timeline-description">
+                            Your care team can advise when to resume work, exercise, and other activities.
+                        </div>
+                        
+                        <div class="timeline-instructions">
+                            <ul class="instruction-list">
+                                <li><i class="fas fa-user-md"></i> Confirm your follow-up appointment with your clinic</li>
+                                <li><i class="fas fa-briefcase"></i> Ask when you may return to work</li>
+                                <li><i class="fas fa-dumbbell"></i> Ask before resuming exercise or strenuous activity</li>
+                                <li><i class="fas fa-shower"></i> Follow the wound-care and bathing instructions you received</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="action-btn wound-care" id="woundCareBtn">
+                <i class="fas fa-band-aid"></i> Wound Care Instructions
+            </button>
+            
+            <button class="action-btn follow-up" id="followUpBtn">
+                <i class="fas fa-calendar-check"></i> Follow-up Information
+            </button>
+            
+            <button class="action-btn" id="checkpointBtn">
+                <i class="fas fa-clipboard-check"></i> 48-Hour Checkpoint
+            </button>
+            <button class="action-btn" id="doneCareRoom" type="button">
+                <i class="fas fa-check"></i> Done
+            </button>
+        </div>
+        
+        <!-- Symptom Survey Section -->
+        <div class="survey-section">
+            <h2><i class="fas fa-clipboard-list"></i> Symptom Check Survey</h2>
+            <p class="survey-subtitle">
+                Your answers are saved to your account only. This preview does not monitor symptoms or alert your care team.
+            </p>
+            
+            <div class="survey-form" id="symptomSurvey">
+                <!-- Question 1 -->
+                <div class="question-group">
+                    <div class="question-text">1. How would you rate your pain level today?</div>
+                    <div class="answer-options">
+                        <div class="answer-option" data-question="1" data-severity="low">
+                            <div class="severity-indicator severity-low"></div>
+                            <span>Mild (1-3/10) - Manageable with medication</span>
+                        </div>
+                        <div class="answer-option" data-question="1" data-severity="medium">
+                            <div class="severity-indicator severity-medium"></div>
+                            <span>Moderate (4-6/10) - Pain interferes with activities</span>
+                        </div>
+                        <div class="answer-option" data-question="1" data-severity="high">
+                            <div class="severity-indicator severity-high"></div>
+                            <span>Severe (7-10/10) - Constant, unrelieved by medication</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Question 2 -->
+                <div class="question-group">
+                    <div class="question-text">2. Do you have a fever (temperature above 38°C / 100.4°F)?</div>
+                    <div class="answer-options">
+                        <div class="answer-option" data-question="2" data-severity="low">
+                            <div class="severity-indicator severity-low"></div>
+                            <span>No fever</span>
+                        </div>
+                        <div class="answer-option" data-question="2" data-severity="medium">
+                            <div class="severity-indicator severity-medium"></div>
+                            <span>Slight fever (under 38.5°C / 101.3°F)</span>
+                        </div>
+                        <div class="answer-option" data-question="2" data-severity="high">
+                            <div class="severity-indicator severity-high"></div>
+                            <span>High fever (above 38.5°C / 101.3°F) with chills</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Question 3 -->
+                <div class="question-group">
+                    <div class="question-text">3. How does your wound/surgical site look?</div>
+                    <div class="answer-options">
+                        <div class="answer-option" data-question="3" data-severity="low">
+                            <div class="severity-indicator severity-low"></div>
+                            <span>Clean, dry, minimal redness</span>
+                        </div>
+                        <div class="answer-option" data-question="3" data-severity="medium">
+                            <div class="severity-indicator severity-medium"></div>
+                            <span>Slightly red, warm, or tender</span>
+                        </div>
+                        <div class="answer-option" data-question="3" data-severity="high">
+                            <div class="severity-indicator severity-high"></div>
+                            <span>Increasing redness, swelling, pus, or foul odor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="action-btn" id="submitSurveyBtn" style="margin-top: 2rem;">
+                <i class="fas fa-paper-plane"></i> Complete Survey
+            </button>
+            
+            <!-- Emergency Services -->
+            <div class="emergency-services">
+                <h4><i class="fas fa-exclamation-triangle"></i> Emergency Information</h4>
+                <p>If you experience any of the following, seek immediate medical attention:</p>
+                <ul style="color: var(--light-text); margin-left: 1.5rem; margin-bottom: 1.5rem;">
+                    <li>Chest pain or difficulty breathing</li>
+                    <li>Excessive bleeding from surgical site</li>
+                    <li>Severe, unrelenting abdominal pain</li>
+                    <li>Confusion or fainting</li>
+                </ul>
+                
+                <div class="emergency-links">
+                    <a href="tel:112" class="emergency-link">
+                        <i class="fas fa-ambulance"></i><br>
+                        Call emergency services: 112
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer>
+            <p>LlamaCare &copy; 2025. "Where understanding meets comfort"</p>
+            <div class="footer-badges">
+                <span class="badge">General information</span>
+                <span class="badge">Responses are not monitored</span>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Wound Care Modal -->
+    <div class="modal" id="woundCareModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeWoundCareModal">&times;</div>
+            <h3 class="modal-title"><i class="fas fa-band-aid"></i> Wound Care Instructions</h3>
+            
+            <div class="disclaimer-box">
+                <p><strong>Important:</strong> These are general guidelines for natural wound healing support. This is not clinical advice. Always follow your surgeon's specific instructions and contact them with any concerns.</p>
+            </div>
+            
+            <p class="modal-message">
+                Proper wound care is essential for healing. Here are organic, natural approaches to support your body's healing process:
+            </p>
+            
+            <ul class="wound-care-list">
+                <li><i class="fas fa-leaf"></i> <strong>Keep it clean and dry:</strong> Gently clean around the wound with mild soap and water. Pat dry with a clean towel.</li>
+                <li><i class="fas fa-sun"></i> <strong>Allow air circulation:</strong> When safe to do so, let the wound breathe without dressings for short periods.</li>
+                <li><i class="fas fa-apple-alt"></i> <strong>Nutrition support:</strong> Eat foods rich in vitamin C (citrus fruits, bell peppers), zinc (nuts, seeds), and protein to support tissue repair.</li>
+                <li><i class="fas fa-tint"></i> <strong>Stay hydrated:</strong> Drink plenty of water to help your body flush toxins and deliver nutrients to healing tissues.</li>
+                <li><i class="fas fa-bed"></i> <strong>Rest adequately:</strong> Your body heals during sleep. Aim for 7-9 hours of quality sleep each night.</li>
+                <li><i class="fas fa-ban"></i> <strong>Avoid irritants:</strong> Don't apply creams, oils, or natural remedies unless approved by your healthcare provider.</li>
+                <li><i class="fas fa-hand-paper"></i> <strong>Hand hygiene:</strong> Always wash your hands before touching or cleaning your wound area.</li>
+                <li><i class="fas fa-tshirt"></i> <strong>Wear loose clothing:</strong> Avoid tight clothing that might rub against or irritate the wound area.</li>
+            </ul>
+            
+            <div class="disclaimer-box">
+                <p><strong>Red flags requiring medical attention:</strong> Increased redness, swelling, warmth, pus, foul odor, fever, or increased pain. Contact your healthcare provider immediately if you notice any of these signs.</p>
+            </div>
+            
+            <button class="modal-btn" id="closeWoundCareBtn">Close</button>
+        </div>
+    </div>
+    
+    <!-- Follow-up Schedule Modal -->
+    <div class="modal" id="followUpModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeFollowUpModal">&times;</div>
+            <h3 class="modal-title"><i class="fas fa-calendar-check"></i> Schedule Follow-up</h3>
+            
+            <p class="modal-message">
+                Follow-up scheduling is not connected in this preview. Contact your clinic directly to confirm or arrange an appointment.
+            </p>
+            
+            <button class="modal-btn" id="closeFollowUpBtn">Close</button>
+        </div>
+    </div>
+    
+    <!-- Survey Submitted Modal -->
+    <div class="modal" id="surveySubmittedModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeSurveyModal">&times;</div>
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--secondary-green);"></i>
+            </div>
+            <h3 class="modal-title">Survey Submitted Successfully!</h3>
+            <p class="modal-message" id="surveyMessage"></p>
+            <button class="modal-btn" id="closeSurveyBtn">Close</button>
+        </div>
+    </div>
+    
+    <!-- Checkpoint Modal -->
+    <div class="modal" id="checkpointModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeCheckpointModal">&times;</div>
+            <h3 class="modal-title"><i class="fas fa-clipboard-check"></i> Recovery Checkpoint</h3>
+            
+            <p class="modal-message">
+                This preview does not assess recovery or alert your care team. Follow your clinician's instructions and contact them with questions.
+            </p>
+            
+            <div style="background-color: rgba(26, 188, 156, 0.1); border-radius: 15px; padding: 1.5rem; margin: 1.5rem 0;">
+                <h4 style="color: var(--dark-text); margin-bottom: 1rem;">Recovery Assessment</h4>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--dark-text);">Pain Management</span>
+                        <span style="color: var(--light-text); font-weight: 600;">Not assessed</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--dark-text);">Wound Healing</span>
+                        <span style="color: var(--light-text); font-weight: 600;">Not assessed</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--dark-text);">Mobility</span>
+                        <span style="color: var(--light-text); font-weight: 600;">Not assessed</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--dark-text);">Nutrition & Hydration</span>
+                        <span style="color: var(--light-text); font-weight: 600;">Not assessed</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background-color: rgba(52, 152, 219, 0.1); border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <p style="color: var(--light-text);">This preview does not assess recovery or generate clinical recommendations. Follow your clinician's advice and contact your care team with concerns.</p>
+            </div>
+            
+            <button class="modal-btn" id="closeCheckpointBtn">Close</button>
+        </div>
+    </div>
+    
+    <script src="llamacare-core.js"></script>
+    <script src="llamacare-ui.js"></script>
+    <script>
+        (async function () {
+        const authenticatedPatient = await LlamaCare.requirePatient();
+        if (!authenticatedPatient) return;
+        const bookingResult = await LlamaCare.api("/api/patient/surgery-booking");
+        const booking = bookingResult.booking;
+
+        // Current state
+        let currentPatient = "";
+        let surveyAnswers = {};
+        
+        // Function to get initials from a full name
+        function getInitials(fullName) {
+            return fullName
+                .split(' ')
+                .map(word => word[0])
+                .join('')
+                .toUpperCase();
+        }
+        
+        // Function to update patient info
+        function updatePatientInfo() {
+            currentPatient = authenticatedPatient.name;
+            const patientInitials = getInitials(currentPatient);
+            document.getElementById('patientName').textContent = currentPatient;
+            document.getElementById('patientAvatar').textContent = patientInitials;
+            if (!booking) return;
+            document.getElementById('procedure').textContent = booking.procedure_name || "Not provided";
+            document.getElementById('surgeryDate').textContent = booking.surgery_iso || "Not provided";
+            document.getElementById('surgeon').textContent = booking.doctor_name || "Not assigned";
+            if (booking.surgery_iso) {
+                const surgeryDate = new Date(booking.surgery_iso);
+                if (!Number.isNaN(surgeryDate.getTime())) {
+                    document.getElementById('daysSince').textContent =
+                        `${Math.max(0, Math.floor((Date.now() - surgeryDate.getTime()) / 86400000))} days`;
+                }
+            }
+        }
+        
+        async function showSurveyResult() {
+            await LlamaCare.api("/api/patient/recovery-surveys", {
+                method: "POST",
+                body: JSON.stringify({ answers: surveyAnswers })
+            });
+            document.getElementById('surveyMessage').textContent =
+                "Your responses were saved to your account. This preview does not assess symptoms or alert a care team. Contact your clinic directly if you need medical advice.";
+            document.getElementById('surveySubmittedModal').style.display = 'flex';
+        }
+        
+        // Initialize the page
+        updatePatientInfo();
+            
+            // Set up event listeners
+            
+            document.getElementById('doneCareRoom').addEventListener('click', function() {
+                window.location.href = 'dashboard2.html';
+            });
+            
+            // Wound care button
+            document.getElementById('woundCareBtn').addEventListener('click', function() {
+                document.getElementById('woundCareModal').style.display = 'flex';
+            });
+            
+            // Follow-up button
+            document.getElementById('followUpBtn').addEventListener('click', function() {
+                document.getElementById('followUpModal').style.display = 'flex';
+            });
+            
+            // Checkpoint button
+            document.getElementById('checkpointBtn').addEventListener('click', function() {
+                document.getElementById('checkpointModal').style.display = 'flex';
+            });
+            
+            // Submit survey button
+            document.getElementById('submitSurveyBtn').addEventListener('click', async function() {
+                // Check if all questions are answered
+                const answeredQuestions = Object.keys(surveyAnswers).length;
+                if (answeredQuestions < 3) {
+                    alert('Please answer all questions before submitting the survey.');
+                    return;
+                }
+                
+                try {
+                    await showSurveyResult();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+            
+            // Survey answer selection
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const question = this.getAttribute('data-question');
+                    const severity = this.getAttribute('data-severity');
+                    
+                    // Remove selected class from all options in this question
+                    const questionGroup = this.closest('.question-group');
+                    questionGroup.querySelectorAll('.answer-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Store answer
+                    surveyAnswers[question] = severity;
+                    
+                });
+            });
+            
+            // Close modal buttons
+            document.getElementById('closeWoundCareModal').addEventListener('click', function() {
+                document.getElementById('woundCareModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeWoundCareBtn').addEventListener('click', function() {
+                document.getElementById('woundCareModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeFollowUpModal').addEventListener('click', function() {
+                document.getElementById('followUpModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeFollowUpBtn').addEventListener('click', function() {
+                document.getElementById('followUpModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeCheckpointModal').addEventListener('click', function() {
+                document.getElementById('checkpointModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeCheckpointBtn').addEventListener('click', function() {
+                document.getElementById('checkpointModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeSurveyModal').addEventListener('click', function() {
+                document.getElementById('surveySubmittedModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeSurveyBtn').addEventListener('click', function() {
+                document.getElementById('surveySubmittedModal').style.display = 'none';
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+            
+        })().catch(error => {
+            console.error("Could not load CareRoom.", error);
+            alert("CareRoom could not load. Please try again.");
+        });
+    </script>
+</body>
+</html>

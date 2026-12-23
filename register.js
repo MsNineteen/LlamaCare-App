@@ -1,61 +1,64 @@
-document.getElementById("registerForm").addEventListener("submit", function(e){
-    e.preventDefault();
+"use strict";
 
-    let name = document.getElementById("name").value;
-    let email = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
-    let location = document.getElementById("location").value;
-    let gender = document.getElementById("gender").value;
-    let profileFile = document.getElementById("profile").files[0];
+const form = document.getElementById("registerForm");
+const statusMessage = document.getElementById("registerStatus");
+const submitButton = document.getElementById("registerButton");
+const identifierType = document.getElementById("identifierType");
 
-    // Check existing user
-    if(localStorage.getItem(email)){
-        alert("User already exists!");
+function normalizePhone(value) {
+    let number = value.trim().replace(/[\s()-]/g, "");
+    if (/^0[0-9]{9}$/.test(number)) return `+27${number.slice(1)}`;
+    if (/^27[0-9]{9}$/.test(number)) return `+${number}`;
+    if (number.startsWith("00")) return `+${number.slice(2)}`;
+    return number;
+}
+
+identifierType.addEventListener("change", function () {
+    const identifier = document.getElementById("identifier");
+    const isSaId = this.value === "sa_id";
+    identifier.maxLength = isSaId ? 13 : 20;
+    identifier.inputMode = isSaId ? "numeric" : "text";
+    identifier.pattern = isSaId ? "[0-9]{13}" : "[A-Za-z0-9\\-]{5,20}";
+});
+identifierType.dispatchEvent(new Event("change"));
+
+document.getElementById("phone").addEventListener("blur", function () {
+    const number = normalizePhone(this.value);
+    if (/^\+[1-9]\d{7,14}$/.test(number)) this.value = number;
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!form.reportValidity() || submitButton.disabled) return;
+
+    const phone = normalizePhone(document.getElementById("phone").value);
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+        statusMessage.textContent = "Enter a valid mobile number, e.g. 0821234567.";
+        statusMessage.dataset.error = "true";
+        document.getElementById("phone").focus();
         return;
     }
 
-    // Convert image to Base64
-    const reader = new FileReader();
-
-    reader.onload = function(){
-        const profileBase64 = reader.result;
-
-        const user = {
-            name,
-            email,
-            password,
-            location,
-            gender,
-            profile: profileBase64
-        };
-
-        localStorage.setItem(email, JSON.stringify(user));
-
-        alert("Registration Successful!");
-        window.location.href = "login.html";
-    };
-
-    reader.readAsDataURL(profileFile);
-});
-
-const body = document.body;
-const themeBtn = document.getElementById("themeToggle");
-
-// Load saved theme
-if (localStorage.getItem("hospitalTheme") === "dark") {
-    body.classList.add("dark");
-    themeBtn.textContent = "☀️ Light Mode";
-}
-
-// Toggle theme
-themeBtn.addEventListener("click", () => {
-    body.classList.toggle("dark");
-
-    if (body.classList.contains("dark")) {
-        themeBtn.textContent = "☀️ Light Mode";
-        localStorage.setItem("hospitalTheme", "dark");
-    } else {
-        themeBtn.textContent = "🌙 Dark Mode";
-        localStorage.setItem("hospitalTheme", "light");
+    submitButton.disabled = true;
+    statusMessage.textContent = "";
+    statusMessage.dataset.error = "false";
+    try {
+        await LlamaCare.api("/api/patient/register", {
+            method: "POST",
+            body: JSON.stringify({
+                name: document.getElementById("name").value.trim(),
+                surname: document.getElementById("surname").value.trim(),
+                identifierType: identifierType.value,
+                identifier: document.getElementById("identifier").value.trim(),
+                phone,
+                language: LlamaCare.getLanguage()
+            })
+        });
+        window.location.replace("waitmate.html");
+    } catch (error) {
+        statusMessage.textContent = error.message || "Your account could not be created. Please try again.";
+        statusMessage.dataset.error = "true";
+    } finally {
+        submitButton.disabled = false;
     }
 });

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="llamacare-brand.css">
+</head>
+
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="" width="490" height="226">
+    </a>
+
+    <!-- Theme Toggle -->
+    <button class="theme-btn" id="themeToggle">🌙</button>
+
+    <!-- Voice Assistant -->
+    <button class="voice-btn" id="voiceBtn">🎤</button>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard">
+
+        <!-- SIDE MENU -->
+        <aside class="sidebar">
+            <h3>LlamaCare Menu</h3>
+            <ul>
+                <li><a href="dashboard.html">🏠 Dashboard</a></li>
+                <li><span aria-disabled="true">🧑‍⚕️ Doctors (not configured)</span></li>
+                <li><span aria-disabled="true">👥 Patients (not configured)</span></li>
+                <li><span aria-disabled="true">📅 Appointments (not configured)</span></li>
+                <li><span aria-disabled="true">💊 Pharmacy (not configured)</span></li>
+                <li><span aria-disabled="true">📨 Messages (not configured)</span></li>
+                <li><span aria-disabled="true">⚙️ Settings (not configured)</span></li>
+                <li><a href="patient-profile.html">Patient profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main">
+
+            <header class="top-header">
+                <h2>Welcome to LlamaCare Dashboard</h2>
+            </header>
+
+            <!-- DASHBOARD CARDS -->
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Patients</h3>
+                    <p>Not connected</p>
+                </div>
+
+                <div class="card">
+                    <h3>Appointments</h3>
+                    <p>Not connected</p>
+                </div>
+
+                <div class="card">
+                    <h3>Doctors</h3>
+                    <p>Not connected</p>
+                </div>
+
+                <div class="card">
+                    <h3>Messages</h3>
+                    <p>Not connected</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="llamacare-core.js"></script>
+    <script src="llamacare-ui.js"></script>
+    <script src="dashboard.js"></script>
+
+</body>
+</html>

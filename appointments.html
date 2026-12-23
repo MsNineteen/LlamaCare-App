@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b5961">
+    <title>Appointments | LlamaCare</title>
+    <link rel="stylesheet" href="llamacare-brand.css">
+    <link rel="stylesheet" href="appointments.css">
+    <script src="llamacare-core.js"></script>
+    <script src="llamacare-ui.js" defer></script>
+    <script src="appointments.js" defer></script>
+</head>
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="LlamaCare">
+    </a>
+    <header class="page-toolbar">
+        <div class="toolbar-controls">
+            <label class="sr-only" for="languageSelect">Language</label>
+            <select id="languageSelect" class="language-select" aria-label="Choose language"></select>
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+        </div>
+    </header>
+    <main class="page-content">
+        <a class="back-link" href="waitmate.html">← Back to WaitMate</a>
+        <section class="page-intro">
+            <p class="eyebrow">WaitMate</p>
+            <h1>Appointments</h1>
+            <p>Review your appointment details, book a published time, and check in on the day of your appointment.</p>
+        </section>
+
+        <div id="pageStatus" class="status-message" role="status" aria-live="polite">Loading your appointment information…</div>
+
+        <section class="content-card" aria-labelledby="clinicHeading">
+            <h2 id="clinicHeading">Clinic details</h2>
+            <p id="clinicName">Loading clinic details…</p>
+            <p id="clinicLocation"></p>
+            <p id="clinicHours"></p>
+        </section>
+
+        <section class="content-card" aria-labelledby="appointmentsHeading">
+            <h2 id="appointmentsHeading">Your appointments</h2>
+            <p class="section-hint">Only appointments booked to your account are shown here.</p>
+            <div id="appointmentsList" class="card-list"></div>
+        </section>
+
+        <section class="content-card" aria-labelledby="bookingHeading">
+            <h2 id="bookingHeading">Book an appointment</h2>
+            <p class="section-hint">Choose from appointment times published by clinic staff.</p>
+            <form id="bookingForm">
+                <label for="slotSelect">Available appointment</label>
+                <select id="slotSelect" required disabled>
+                    <option value="">Loading available times…</option>
+                </select>
+                <button id="bookButton" class="primary-button" type="submit" disabled>Book this appointment</button>
+            </form>
+            <p id="availabilityMessage" class="section-hint"></p>
+        </section>
+
+        <section class="content-card consultation-card">
+            <h2>Need a consultation instead?</h2>
+            <p>If you do not have a scheduled appointment, continue to the consultation questions.</p>
+            <a class="secondary-button" href="waitmate.html">Continue to WaitMate</a>
+        </section>
+    </main>
+    <button id="voiceAssist" class="voice-btn" type="button"></button>
+    <span id="voiceState" class="sr-only" role="status" aria-live="polite"></span>
+</body>
+</html>

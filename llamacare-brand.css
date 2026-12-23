@@ -1,0 +1,78 @@
+.llamacare-brand {
+    position: fixed;
+    z-index: 1000;
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: max(0.75rem, env(safe-area-inset-left));
+    display: block;
+    width: clamp(6.5rem, 11vw, 9.5rem);
+    overflow: hidden;
+    border: 1px solid rgba(102, 235, 221, 0.28);
+    border-radius: 0.75rem;
+    background: #062a34;
+    box-shadow: 0 0.35rem 1rem rgba(10, 31, 40, 0.22);
+}
+
+.llamacare-brand img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.language-select {
+    position: fixed;
+    z-index: 20;
+    top: 20px;
+    right: 72px;
+    width: min(9rem, 32vw);
+    min-width: 0;
+    margin: 0;
+    padding: 0.45rem;
+    background: #ffffff;
+}
+
+body.dark .language-select,
+body.dark-mode .language-select {
+    background: #1f2937;
+    color: #f8fafc;
+}
+
+.voice-btn {
+    position: fixed !important;
+    top: auto !important;
+    right: max(1rem, env(safe-area-inset-right)) !important;
+    bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+    display: grid;
+    width: 3rem !important;
+    height: 3rem !important;
+    place-items: center;
+    padding: 0 !important;
+    border-radius: 50%;
+}
+
+.llamacare-brand:focus-visible {
+    outline: 3px solid #21bfae;
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .llamacare-brand {
+        width: clamp(5rem, 22vw, 7rem);
+    }
+}
+
+@media (max-width: 420px) {
+    .home-page .llamacare-brand {
+        width: clamp(4.5rem, 23vw, 5.75rem);
+    }
+
+    .home-page .utility-bar {
+        padding-top: 3.25rem;
+    }
+
+    .registration-page .language-select {
+        top: 58px;
+        right: auto;
+        left: 12px;
+        width: min(9rem, calc(100vw - 24px));
+    }
+}

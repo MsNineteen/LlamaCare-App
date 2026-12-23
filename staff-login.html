@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Healthcare Staff Portal | LlamaCare</title>
+    <link rel="stylesheet" href="homepage.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 2rem 1rem;
+            background-image: radial-gradient(circle at 10% 20%, rgba(176, 224, 230, 0.3), transparent 25%);
+        }
+        .staff-card {
+            width: min(100%, 30rem);
+            padding: clamp(1.5rem, 5vw, 2.5rem);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            background: var(--card-bg);
+            box-shadow: 0 12px 32px rgba(25, 55, 75, 0.12);
+        }
+        .staff-card h1 {
+            margin: 0 0 0.5rem;
+            text-align: center;
+        }
+        .staff-card > p {
+            color: var(--muted-text);
+            line-height: 1.55;
+            text-align: center;
+        }
+        .staff-form {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .staff-form label {
+            display: grid;
+            gap: 0.35rem;
+            font-weight: 650;
+        }
+        .staff-form input {
+            min-height: 48px;
+            padding: 0.7rem 0.8rem;
+            border: 1px solid var(--card-border);
+            border-radius: 0.6rem;
+            background: var(--page-bg);
+            color: var(--page-text);
+            font: inherit;
+        }
+        .staff-form input:focus-visible,
+        .staff-form button:focus-visible,
+        .staff-back:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 3px;
+        }
+        .staff-form button {
+            min-height: 50px;
+            border: 0;
+            border-radius: 0.7rem;
+            background: linear-gradient(110deg, #1676b8, #197a56);
+            color: #fff;
+            font: inherit;
+            font-weight: 750;
+            cursor: pointer;
+        }
+        .staff-form button:disabled {
+            cursor: wait;
+            opacity: 0.7;
+        }
+        .staff-status {
+            min-height: 1.5rem;
+            margin-top: 1rem;
+            color: var(--page-text);
+            line-height: 1.5;
+        }
+        .staff-back {
+            display: block;
+            width: fit-content;
+            margin: 1rem auto 0;
+            padding: 0.5rem;
+            color: var(--accent-blue);
+            font-weight: 700;
+        }
+        .staff-session[hidden],
+        .staff-form[hidden] {
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="llamacare-brand.css">
+</head>
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="" width="490" height="226">
+    </a>
+    <main class="staff-card">
+        <p class="welcome-text">LlamaCare</p>
+        <h1>Healthcare Staff Portal</h1>
+        <p>Sign in with an account issued by your healthcare organization. Access is determined by your account and cannot be selected here.</p>
+        <form class="staff-form" id="staffLoginForm" novalidate>
+            <label for="email">Work email
+                <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
+            </label>
+            <label for="password">Password
+                <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+            </label>
+            <button type="submit" id="staffLoginButton">Sign in</button>
+        </form>
+        <p class="staff-status" id="staffStatus" role="status" aria-live="polite"></p>
+        <a class="staff-back" href="index.html">Return to LlamaCare home</a>
+    </main>
+    <script src="llamacare-core.js"></script>
+    <script src="staff-login.js"></script>
+</body>
+</html>

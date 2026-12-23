@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b5961">
+    <title>Clinic scheduling | LlamaCare Staff</title>
+    <link rel="stylesheet" href="llamacare-brand.css">
+    <link rel="stylesheet" href="appointments.css">
+    <script src="llamacare-core.js"></script>
+    <script src="llamacare-ui.js" defer></script>
+    <script src="staff-appointments.js" defer></script>
+</head>
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="LlamaCare">
+    </a>
+    <header class="page-toolbar">
+        <div class="toolbar-controls">
+            <label class="sr-only" for="languageSelect">Language</label>
+            <select id="languageSelect" class="language-select" aria-label="Choose language"></select>
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+        </div>
+    </header>
+    <main class="page-content staff-content">
+        <section class="page-intro">
+            <p class="eyebrow">Restricted staff portal</p>
+            <h1>Clinic scheduling</h1>
+            <p id="staffWelcome">Checking staff access…</p>
+            <button id="staffLogout" class="secondary-button" type="button">Sign out</button>
+        </section>
+        <div id="staffStatus" class="status-message" role="status" aria-live="polite"></div>
+
+        <section id="clinicSettingsSection" class="content-card" hidden>
+            <h2>Clinic details and opening hours</h2>
+            <p class="section-hint">Only the authorized doctor role can change the single clinic's details.</p>
+            <form id="clinicSettingsForm">
+                <label for="clinicNameInput">Clinic name</label>
+                <input id="clinicNameInput" name="name" type="text" maxlength="120" required>
+                <label for="clinicLocationInput">Clinic location</label>
+                <input id="clinicLocationInput" name="location" type="text" maxlength="240" required>
+                <fieldset>
+                    <legend>Open days</legend>
+                    <div class="day-options">
+                        <label><input type="checkbox" name="openDay" value="0"> Sun</label>
+                        <label><input type="checkbox" name="openDay" value="1"> Mon</label>
+                        <label><input type="checkbox" name="openDay" value="2"> Tue</label>
+                        <label><input type="checkbox" name="openDay" value="3"> Wed</label>
+                        <label><input type="checkbox" name="openDay" value="4"> Thu</label>
+                        <label><input type="checkbox" name="openDay" value="5"> Fri</label>
+                        <label><input type="checkbox" name="openDay" value="6"> Sat</label>
+                    </div>
+                </fieldset>
+                <div class="form-grid">
+                    <label>Opening time (South African time)
+                        <input id="clinicOpen" type="time" required>
+                    </label>
+                    <label>Closing time (South African time)
+                        <input id="clinicClose" type="time" required>
+                    </label>
+                </div>
+                <button class="primary-button" type="submit">Save clinic details</button>
+            </form>
+        </section>
+
+        <section id="availabilitySection" class="content-card" hidden>
+            <h2>Publish appointment availability</h2>
+            <p class="section-hint">Published slots are visible to signed-in patients. Do not enter patient details here.</p>
+            <form id="availabilityForm">
+                <label for="serviceName">Appointment type or service</label>
+                <input id="serviceName" type="text" maxlength="80" placeholder="For example, family planning" required>
+                <label for="slotStartsAt">Start date and time (South African time)</label>
+                <input id="slotStartsAt" type="datetime-local" required>
+                <label for="slotDuration">Duration in minutes</label>
+                <input id="slotDuration" type="number" min="10" max="120" step="5" value="30" required>
+                <label class="checkbox-label"><input id="slotRecommended" type="checkbox"> Mark as a recommended time</label>
+                <button class="primary-button" type="submit">Publish this time</button>
+            </form>
+        </section>
+
+        <section id="staffBookingSection" class="content-card" hidden>
+            <h2>Book for an existing patient</h2>
+            <p class="section-hint">Search using an existing patient's ID or passport. This page does not store the identifier in the browser.</p>
+            <form id="patientLookupForm">
+                <label for="identifierType">Identifier type</label>
+                <select id="identifierType" required>
+                    <option value="sa_id">South African ID</option>
+                    <option value="passport">Passport</option>
+                </select>
+                <label for="patientIdentifier">ID or passport number</label>
+                <input id="patientIdentifier" type="text" autocomplete="off" maxlength="20" required>
+                <button class="primary-button" type="submit">Find patient</button>
+            </form>
+            <p id="selectedPatient" class="section-hint" aria-live="polite"></p>
+            <form id="staffBookingForm" hidden>
+                <label for="staffSlotSelect">Available appointment</label>
+                <select id="staffSlotSelect" required></select>
+                <button class="primary-button" type="submit">Book for this patient</button>
+            </form>
+        </section>
+
+        <section class="content-card">
+            <h2>Published schedule</h2>
+            <div id="staffSlots" class="card-list"></div>
+        </section>
+        <section class="content-card">
+            <h2>Waiting queue</h2>
+            <p class="section-hint">Queue order is displayed without estimated wait times. Use the clinical record for care details.</p>
+            <div id="staffQueue" class="card-list"></div>
+        </section>
+    </main>
+    <button id="voiceAssist" class="voice-btn" type="button"></button>
+    <span id="voiceState" class="sr-only" role="status" aria-live="polite"></span>
+</body>
+</html>

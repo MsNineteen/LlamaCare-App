@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Profile</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="llamacare-brand.css">
+</head>
+
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="" width="490" height="226">
+    </a>
+
+    <!-- DARK MODE BUTTON -->
+    <button class="theme-btn" id="themeToggle">☀️</button>
+
+    <!-- VOICE ASSISTANCE BUTTON -->
+    <button class="voice-btn" id="voiceBtn">🎤</button>
+
+    <!-- Dashboard Layout -->
+<div class="dashboard">
+
+    <!-- SIDE MENU -->
+    <aside class="sidebar">
+        <h3>LlamaCare Menu</h3>
+        <ul>
+            <li><a href="dashboard.html">🏠 Dashboard</a></li>
+            <li><span aria-disabled="true">🧑‍⚕️ Doctors (not configured)</span></li>
+            <li><span aria-disabled="true">👥 Patients (not configured)</span></li>
+            <li><span aria-disabled="true">📅 Appointments (not configured)</span></li>
+            <li><span aria-disabled="true">💊 Pharmacy (not configured)</span></li>
+            <li><span aria-disabled="true">📨 Messages (not configured)</span></li>
+            <li><span aria-disabled="true">⚙️ Settings (not configured)</span></li>
+            <li><a href="patient-profile.html">Patient profile</a></li>
+        </ul>
+    </aside>
+
+
+    <div class="main">
+
+        <h2>LlamaCare Patient Profile</h2>
+
+        <!-- Profile Picture -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div id="patientInitials" aria-label="Patient initials"
+                 style="width: 120px; height: 120px; margin: auto; border-radius: 50%; display: grid; place-items: center; background: #3498db; color: white; font-size: 2rem;"></div>
+        </div>
+
+        <!-- Patient Information -->
+        <label>Name</label>
+        <input id="patientName" type="text" disabled>
+
+        <label>Email</label>
+        <input id="patientEmail" type="text" disabled>
+
+        <label>Gender</label>
+        <input id="patientGender" type="text" disabled>
+
+        <label>Age</label>
+        <input id="patientAge" type="text" disabled>
+
+        <label>Location</label>
+        <input id="patientLocation" type="text" disabled>
+
+        <button id="editBtn" type="button" disabled title="Profile editing is not configured">Profile editing is not configured</button>
+    </div>
+</div>
+
+    <script src="llamacare-core.js"></script>
+    <script src="llamacare-ui.js"></script>
+    <script src="profile.js"></script>
+
+</body>
+</html>

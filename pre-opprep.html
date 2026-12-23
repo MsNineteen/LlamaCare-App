@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LlamaCare - Pre-op Preparation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Color variables for light mode */
+        :root {
+            --primary-blue: #3498db;
+            --secondary-green: #2ecc71;
+            --dark-text: #2c3e50;
+            --light-text: #7f8c8d;
+            --background: #f0f9ff;
+            --white: #ffffff;
+            --input-border: #ecf0f1;
+            --input-focus: #3498db;
+            --card-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --gradient-bg: linear-gradient(to right, #3498db, #2ecc71);
+            --warning-color: #f39c12;
+            --success-color: #27ae60;
+        }
+        
+        /* Dark mode variables */
+        .dark-mode {
+            --primary-blue: #2980b9;
+            --secondary-green: #27ae60;
+            --dark-text: #ecf0f1;
+            --light-text: #bdc3c7;
+            --background: #1a1a2e;
+            --white: #2c3e50;
+            --input-border: #34495e;
+            --input-focus: #3498db;
+            --card-bg: #2c3e50;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --gradient-bg: linear-gradient(to right, #2980b9, #27ae60);
+            --warning-color: #d68910;
+            --success-color: #229954;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--dark-text);
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(52, 152, 219, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(46, 204, 113, 0.1) 0%, transparent 20%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            letter-spacing: 1px;
+        }
+        
+        /* Patient info and controls */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .patient-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .patient-name {
+            font-weight: 600;
+            color: var(--dark-text);
+            font-size: 1.1rem;
+        }
+        
+        .mode-toggle {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .mode-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .page-title h1 {
+            font-size: 2.2rem;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-title p {
+            font-size: 1.2rem;
+            color: var(--light-text);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Database Visualization */
+        .database-section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2.5rem;
+        }
+        
+        .database-section h2 {
+            color: var(--dark-text);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 0.5rem;
+        }
+        
+        .database-visual {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .db-record {
+            background-color: rgba(52, 152, 219, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .db-record.highlight {
+            border-left-color: var(--warning-color);
+            background-color: rgba(243, 156, 18, 0.05);
+        }
+        
+        .db-label {
+            font-weight: 600;
+            color: var(--light-text);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .db-value {
+            color: var(--dark-text);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        
+        .db-value.procedure {
+            color: var(--primary-blue);
+        }
+        
+        .db-value.time {
+            color: var(--warning-color);
+        }
+        
+        .db-constraints {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--input-border);
+        }
+        
+        .constraint-list {
+            list-style-type: none;
+        }
+        
+        .constraint-list li {
+            padding: 0.3rem 0;
+            color: var(--light-text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .constraint-list li i {
+            color: var(--warning-color);
+        }
+        
+        /* Phone Number Section */
+        .phone-section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+        
+        .phone-section h2 {
+            color: var(--dark-text);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+        
+        .phone-section p {
+            color: var(--light-text);
+            margin-bottom: 1.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        
+        .phone-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .phone-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 1rem;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--dark-text);
+            background-color: var(--card-bg);
+        }
+        
+        .phone-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .method-selector {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .method-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .method-option:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+        
+        .method-option.selected {
+            background-color: rgba(52, 152, 219, 0.3);
+            border-color: var(--primary-blue);
+        }
+        
+        .method-icon {
+            font-size: 1.2rem;
+        }
+        
+        .whatsapp-icon {
+            color: #25D366;
+        }
+        
+        .sms-icon {
+            color: var(--primary-blue);
+        }
+        
+        .tap-button {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+            margin-top: 1rem;
+        }
+        
+        .tap-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(52, 152, 219, 0.5);
+        }
+        
+        /* Surgery Explanation Section */
+        .explanation-section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2.5rem;
+            display: none;
+        }
+        
+        .explanation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .explanation-header h2 {
+            color: var(--dark-text);
+            font-size: 1.8rem;
+        }
+        
+        .language-selector {
+            position: relative;
+        }
+        
+        .language-dropdown {
+            background-color: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            color: var(--dark-text);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            min-width: 180px;
+        }
+        
+        .language-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 10px 25px var(--shadow-color);
+        }
+        
+        .language-item {
+            padding: 0.8rem 1.2rem;
+            color: var(--dark-text);
+            cursor: pointer;
+            border-bottom: 1px solid var(--input-border);
+            transition: background-color 0.2s ease;
+        }
+        
+        .language-item:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .language-item.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .explanation-content {
+            line-height: 1.7;
+            color: var(--dark-text);
+            font-size: 1.1rem;
+        }
+        
+        .explanation-section h3 {
+            color: var(--primary-blue);
+            margin: 1.5rem 0 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .explanation-section p {
+            margin-bottom: 1rem;
+        }
+        
+        .explanation-section ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .explanation-section li {
+            margin-bottom: 0.5rem;
+            color: var(--light-text);
+        }
+        
+        .llama-model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--gradient-bg);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(52, 152, 219, 0.5);
+        }
+        
+        .action-btn.secondary {
+            background-color: #ecf0f1;
+            color: var(--dark-text);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn.secondary:hover {
+            background-color: #d5dbdb;
+        }
+        
+        /* Popup Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            text-align: center;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--light-text);
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--dark-text);
+        }
+        
+        .modal-icon {
+            font-size: 3.5rem;
+            color: var(--success-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            color: var(--dark-text);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+        
+        .modal-message {
+            color: var(--light-text);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .modal-btn {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--input-border);
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+        
+        .footer-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--dark-text);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .header-controls {
+                justify-content: center;
+            }
+            
+            .page-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            .database-visual {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .phone-input {
+                min-width: 100%;
+            }
+            
+            .explanation-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .language-dropdown {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo-text {
+                font-size: 1.8rem;
+            }
+            
+            .page-title h1 {
+                font-size: 1.6rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="llamacare-brand.css">
+</head>
+<body>
+    <a class="llamacare-brand" href="index.html" aria-label="LlamaCare home">
+        <img src="llamacare-logo.png" alt="" width="490" height="226">
+    </a>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <i class="fas fa-procedures logo-icon"></i>
+                <h1 class="logo-text">LlamaCare</h1>
+            </div>
+            
+            <div class="header-controls">
+                <div class="patient-info">
+                    <div class="patient-avatar" id="patientAvatar"></div>
+                    <div class="patient-name" id="patientName">Patient</div>
+                </div>
+                
+                <button class="mode-toggle" id="modeToggle">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+            </div>
+        </header>
+        
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1>Pre-op Personalized Preparation</h1>
+            <p>Review your booking and general preparation information. This preview does not send reminders or provide individualized clinical instructions.</p>
+        </div>
+        
+        <!-- Database Visualization -->
+        <div class="database-section">
+            <h2>Your Surgery Information</h2>
+            <div class="database-visual">
+                <div class="db-record">
+                    <div class="db-label">Patient ID</div>
+                    <div class="db-value" id="patientId">Not displayed</div>
+                    
+                    <div class="db-label">Patient Name</div>
+                    <div class="db-value" id="dbPatientName">Not available</div>
+                </div>
+                
+                <div class="db-record highlight">
+                    <div class="db-label">Procedure Type</div>
+                    <div class="db-value procedure" id="procedureType">No booking on file</div>
+                    
+                    <div class="db-label">Booked Procedure</div>
+                    <div class="db-value" id="bookedProcedure">Not available</div>
+                </div>
+                
+                <div class="db-record">
+                    <div class="db-label">Date & Time</div>
+                    <div class="db-value time" id="surgeryDateTime">Not available</div>
+                    
+                    <div class="db-label">Surgery Location</div>
+                    <div class="db-value" id="surgeryLocation">Not available</div>
+                </div>
+                
+                <div class="db-record">
+                    <div class="db-constraints">
+                        <div class="db-label">Important Constraints</div>
+                        <ul class="constraint-list">
+                            <li><i class="fas fa-info-circle"></i> Follow the instructions provided by your surgical team.</li>
+                            <li><i class="fas fa-info-circle"></i> Ask your clinician about fasting, medicines, transport, and recovery.</li>
+                            <li><i class="fas fa-info-circle"></i> Do not change or stop medicines without your clinician's guidance.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Phone Number Section -->
+        <div class="phone-section" id="phoneSection">
+            <h2>Contact Information</h2>
+            <p>Add a phone number to your account. This preview does not send WhatsApp messages, SMS, or reminders.</p>
+            
+            <div class="phone-form">
+                <div class="input-group">
+                    <input type="tel" class="phone-input" id="phoneNumber" placeholder="Enter your phone number" required>
+                </div>
+                
+                <button class="tap-button" id="submitPhoneBtn">
+                    <i class="fas fa-mobile-alt"></i> Save Phone Number
+                </button>
+            </div>
+        </div>
+        
+        <!-- Surgery Explanation Section -->
+        <div class="explanation-section" id="explanationSection">
+            <div class="explanation-header">
+                <h2>Surgery Procedure Explanation</h2>
+                
+                <div class="language-selector">
+                    <div class="language-dropdown" id="languageDropdown">
+                        <i class="fas fa-language"></i>
+                        <span id="selectedLanguage">English</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    
+                    <div class="language-list" id="languageList">
+                        <div class="language-item active" data-lang="en">English</div>
+                        <div class="language-item" data-lang="nr">isiNdebele</div>
+                        <div class="language-item" data-lang="zu">isiZulu</div>
+                        <div class="language-item" data-lang="xh">isiXhosa</div>
+                        <div class="language-item" data-lang="nso">Sepedi</div>
+                        <div class="language-item" data-lang="st">Sesotho</div>
+                        <div class="language-item" data-lang="tn">Setswana</div>
+                        <div class="language-item" data-lang="ss">siSwati</div>
+                        <div class="language-item" data-lang="ve">Tshivenda</div>
+                        <div class="language-item" data-lang="ts">Xitsonga</div>
+                        <div class="language-item" data-lang="af">Afrikaans</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="llama-model-badge">
+                <i class="fas fa-info-circle"></i> General information only
+            </div>
+            
+            <div class="explanation-content" id="explanationContent">
+                <p>Procedure-specific information is not available in this preview. Ask your surgical team to explain your procedure, preparation, risks, and recovery.</p>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn" id="finishedReadingBtn">
+                    <i class="fas fa-check-circle"></i> Finished Reading
+                </button>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer>
+            <p>LlamaCare &copy; 2025. "Where understanding meets comfort"</p>
+            <div class="footer-badges">
+                <span class="badge">Personalized Care</span>
+                <span class="badge">General information</span>
+                <span class="badge">Multilingual Support</span>
+                <span class="badge">Clinician guidance required</span>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Phone Success Modal -->
+    <div class="modal" id="phoneSuccessModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closePhoneModal">&times;</div>
+            <div class="modal-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="modal-title">Phone Number Saved</h3>
+            <p class="modal-message">
+                Your phone number was saved to your account. This preview does not send reminders or messages.
+            </p>
+            <button class="modal-btn" id="viewExplanationBtn">View Surgery Explanation</button>
+        </div>
+    </div>
+    
+    <!-- Preview completion modal -->
+    <div class="modal" id="sendExplanationModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeSendModal">&times;</div>
+            <div class="modal-icon">
+                <i class="fas fa-question-circle"></i>
+            </div>
+            <h3 class="modal-title">Messaging unavailable</h3>
+            <p class="modal-message">
+                This preview cannot send explanations by SMS or WhatsApp. No message will be sent.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                <button class="modal-btn" id="sendYesBtn" style="background: var(--success-color);">Continue</button>
+                <button class="modal-btn" id="sendNoBtn" style="background-color: #ecf0f1; color: var(--dark-text);">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Thank You Modal -->
+    <div class="modal" id="thankYouModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeThankYouModal">&times;</div>
+            <div class="modal-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h3 class="modal-title">Thank You!</h3>
+            <div class="modal-message" id="thankYouMessage">
+                Thank you for using the Pre-op Personalized Preparation Model. We hope you received all the understanding you wanted and we wish you all the best of luck with your surgery!
+            </div>
+            <button class="modal-btn" id="closeThankYouBtn" onclick="window.location.href='tocontinueboard.html'">Close</button>
+        </div>
+    </div>
+    
+    <script src="llamacare-core.js"></script>
+    <script src="llamacare-ui.js"></script>
+    <script>
+        (async function () {
+        const authenticatedPatient = await LlamaCare.requirePatient();
+        if (!authenticatedPatient) return;
+        const bookingResult = await LlamaCare.api("/api/patient/surgery-booking");
+        const booking = bookingResult.booking;
+
+        // Current state
+        let currentPatient = "";
+        let currentLanguage = "en";
+        let phoneNumber = "";
+        
+        // Function to get initials from a full name
+        function getInitials(fullName) {
+            return fullName
+                .split(' ')
+                .map(word => word[0])
+                .join('')
+                .toUpperCase();
+        }
+        
+        // Function to update patient info
+        function updatePatientInfo() {
+            currentPatient = authenticatedPatient.name;
+            const patientInitials = getInitials(currentPatient);
+            document.getElementById('patientName').textContent = currentPatient;
+            document.getElementById('dbPatientName').textContent = currentPatient;
+            document.getElementById('patientAvatar').textContent = patientInitials;
+            if (booking) {
+                document.getElementById('procedureType').textContent = booking.procedure_name || "Not provided";
+                document.getElementById('bookedProcedure').textContent = booking.procedure_name || "Not provided";
+                document.getElementById('surgeryDateTime').textContent = booking.surgery_iso || "Not provided";
+            }
+        }
+        
+        // Function to populate surgery explanation
+        function populateSurgeryExplanation(lang) {
+            const content = document.getElementById('explanationContent');
+            content.replaceChildren();
+            const heading = document.createElement("h3");
+            heading.textContent = booking ? "Discuss your booked procedure" : "No procedure information is available";
+            const paragraph = document.createElement("p");
+            paragraph.textContent = booking
+                ? `Your booking lists ${booking.procedure_name || "a procedure"}. This preview does not contain clinician-approved procedure instructions. Ask your care team to explain your procedure, preparation, risks, and recovery.`
+                : "A procedure-specific explanation cannot be shown until your clinic adds a booking. Please contact your care team for preparation instructions.";
+            content.append(heading, paragraph);
+        }
+        
+        // Function to show language dropdown
+        function toggleLanguageDropdown() {
+            const languageList = document.getElementById('languageList');
+            const isVisible = languageList.style.display === 'block';
+            languageList.style.display = isVisible ? 'none' : 'block';
+        }
+        
+        // Function to change language
+        function changeLanguage(langCode, langName) {
+            currentLanguage = langCode;
+            
+            // Update selected language display
+            document.getElementById('selectedLanguage').textContent = langName;
+            
+            // Update active state in language list
+            document.querySelectorAll('.language-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-lang') === langCode) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Close dropdown
+            document.getElementById('languageList').style.display = 'none';
+            
+            // Repopulate explanation with new language
+            populateSurgeryExplanation(langCode);
+            
+        }
+        
+        async function savePhoneNumberToDatabase() {
+            await LlamaCare.api("/api/patient/me", {
+                method: "PATCH",
+                body: JSON.stringify({ phone: phoneNumber })
+            });
+        }
+        
+        // Initialize the page
+        updatePatientInfo();
+            
+            // Set up event listeners
+            
+            // Notification method selection
+            // Submit phone number
+            document.getElementById('submitPhoneBtn').addEventListener('click', async function() {
+                const phoneInput = document.getElementById('phoneNumber').value.trim();
+                
+                if (!phoneInput) {
+                    alert('Please enter your phone number');
+                    return;
+                }
+                
+                // Validate phone number (simple validation)
+                const phoneRegex = /^[0-9\+\-\s\(\)]{10,}$/;
+                if (!phoneRegex.test(phoneInput)) {
+                    alert('Please enter a valid phone number');
+                    return;
+                }
+                
+                phoneNumber = phoneInput;
+                
+                try {
+                    await savePhoneNumberToDatabase();
+                    // Show success modal
+                    document.getElementById('phoneSuccessModal').style.display = 'flex';
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+            
+            // View explanation button
+            document.getElementById('viewExplanationBtn').addEventListener('click', function() {
+                // Close phone modal
+                document.getElementById('phoneSuccessModal').style.display = 'none';
+                
+                // Hide phone section
+                document.getElementById('phoneSection').style.display = 'none';
+                
+                // Show explanation section
+                document.getElementById('explanationSection').style.display = 'block';
+                
+                // Scroll to explanation
+                document.getElementById('explanationSection').scrollIntoView({ behavior: 'smooth' });
+                
+                // Populate with English by default
+                populateSurgeryExplanation('en');
+            });
+            
+            // Language dropdown toggle
+            document.getElementById('languageDropdown').addEventListener('click', toggleLanguageDropdown);
+            
+            // Language selection
+            document.querySelectorAll('.language-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const langCode = this.getAttribute('data-lang');
+                    const langName = this.textContent;
+                    changeLanguage(langCode, langName);
+                });
+            });
+            
+            // Close language dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.language-selector')) {
+                    document.getElementById('languageList').style.display = 'none';
+                }
+            });
+            
+            // Finished reading button
+            document.getElementById('finishedReadingBtn').addEventListener('click', function() {
+                // Show send explanation modal
+                document.getElementById('sendExplanationModal').style.display = 'flex';
+            });
+            
+            // Send explanation - Yes
+            document.getElementById('sendYesBtn').addEventListener('click', function() {
+                document.getElementById('sendExplanationModal').style.display = 'none';
+                document.getElementById('thankYouMessage').textContent =
+                    "No message was sent. You can read the explanation on this page and contact your care team with questions.";
+                document.getElementById('thankYouModal').style.display = 'flex';
+            });
+            
+            // Send explanation - No
+            document.getElementById('sendNoBtn').addEventListener('click', function() {
+                document.getElementById('sendExplanationModal').style.display = 'none';
+            })().catch(error => {
+                console.error("Could not load Pre-op Prep.", error);
+                alert("Pre-op Prep could not load. Please try again.");
+            });
+            
+            // Close modals
+            document.getElementById('closePhoneModal').addEventListener('click', function() {
+                document.getElementById('phoneSuccessModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeSendModal').addEventListener('click', function() {
+                document.getElementById('sendExplanationModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeThankYouModal').addEventListener('click', function() {
+                document.getElementById('thankYouModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeThankYouBtn').addEventListener('click', function() {
+                document.getElementById('thankYouModal').style.display = 'none';
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
