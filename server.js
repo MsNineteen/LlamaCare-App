@@ -16,7 +16,6 @@ const SESSION_COOKIE = "llamacare_session";
 const CSRF_COOKIE = "llamacare_csrf";
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const SESSION_MAX_MS = 8 * 60 * 60 * 1000;
-const PATIENT_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const PASSWORD_ITERATIONS = 210000;
 const MAX_BODY_BYTES = 100000;
 const db = new DatabaseSync(DB_PATH);
@@ -252,10 +251,10 @@ function parseCookies(req) {
   return cookies;
 }
 
-function setSessionCookies(res, token, csrfToken, maxAgeSeconds = SESSION_MAX_MS / 1000) {
+function setSessionCookies(res, token, csrfToken) {
   res.setHeader("Set-Cookie", [
-    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAgeSeconds}`,
-    `${CSRF_COOKIE}=${encodeURIComponent(csrfToken)}; Secure; SameSite=Strict; Path=/; Max-Age=${maxAgeSeconds}`
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`,
+    `${CSRF_COOKIE}=${encodeURIComponent(csrfToken)}; Secure; SameSite=Strict; Path=/; Max-Age=28800`
   ]);
 }
 
@@ -350,8 +349,7 @@ function getSession(req) {
     db.prepare("DELETE FROM app_sessions WHERE token_hash = ?").run(session.token_hash);
     return null;
   }
-  const idleMs = session.actor_type === "patient" ? PATIENT_SESSION_MS : SESSION_IDLE_MS;
-  session.expires_at = Math.min(now + idleMs, session.absolute_expires_at);
+  session.expires_at = Math.min(now + SESSION_IDLE_MS, session.absolute_expires_at);
   db.prepare("UPDATE app_sessions SET expires_at = ? WHERE token_hash = ?").run(session.expires_at, session.token_hash);
   return session;
 }
@@ -360,15 +358,13 @@ function createSession(actorType, actor) {
   const token = crypto.randomBytes(32).toString("base64url");
   const csrfToken = crypto.randomBytes(32).toString("base64url");
   const now = Date.now();
-  const idleMs = actorType === "patient" ? PATIENT_SESSION_MS : SESSION_IDLE_MS;
-  const maxMs = actorType === "patient" ? PATIENT_SESSION_MS : SESSION_MAX_MS;
   db.prepare(`
     INSERT INTO app_sessions
       (token_hash, csrf_hash, actor_type, actor_id, role, created_at, expires_at, absolute_expires_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     sha256(token), sha256(csrfToken), actorType, String(actor.id), actor.role,
-    now, now + idleMs, now + maxMs
+    now, now + SESSION_IDLE_MS, now + SESSION_MAX_MS
   );
   return { token, csrfToken };
 }
@@ -397,6 +393,20 @@ function consumeRateLimit(req, route, maximum = 10) {
   return true;
 }
 
+function consumePhoneRateLimit(phone, maximum = 3) {
+  const now = Date.now();
+  const windowStart = Math.floor(now / 60000) * 60000;
+  const keyHash = patientAuth.hashOtp("sms-rate-limit", `${windowStart}:${phone}`);
+  db.prepare(`
+    INSERT INTO api_rate_limits (key_hash, window_start, requests) VALUES (?, ?, 1)
+    ON CONFLICT(key_hash, window_start) DO UPDATE SET requests = requests + 1
+  `).run(keyHash, windowStart);
+  const { requests } = db.prepare(
+    "SELECT requests FROM api_rate_limits WHERE key_hash = ? AND window_start = ?"
+  ).get(keyHash, windowStart);
+  return requests <= maximum;
+}
+
 function validEmail(value) {
   return typeof value === "string" && value.length <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -418,6 +428,30 @@ function publicPatient(patient) {
     location: patient.location || "",
     dateOfBirth: patient.date_of_birth || ""
   };
+}
+
+async function issuePatientOtp(purpose, data, patientId = null) {
+  db.prepare("DELETE FROM patient_auth_challenges WHERE expires_at <= ?").run(Date.now());
+  const challenge = crypto.randomBytes(32).toString("base64url");
+  const challengeHash = sha256(challenge);
+  const code = patientAuth.createOtp();
+  db.prepare(`
+    INSERT INTO patient_auth_challenges
+      (challenge_hash, purpose, patient_id, name, surname, identifier_hash,
+       identifier_type, phone, language, code_hash, expires_at, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    challengeHash, purpose, patientId, data.name || null, data.surname || null,
+    data.identifierHash, data.identifierType, data.phone, data.language || "en-ZA",
+    patientAuth.hashOtp(challengeHash, code), Date.now() + 5 * 60 * 1000, Date.now()
+  );
+  try {
+    await patientAuth.sendOtp(data.phone, code);
+  } catch (error) {
+    db.prepare("DELETE FROM patient_auth_challenges WHERE challenge_hash = ?").run(challengeHash);
+    throw error;
+  }
+  return challenge;
 }
 
 function visitForPatient(visit) {
@@ -464,32 +498,29 @@ async function handleApi(req, res, url) {
     const identifierHash = patientAuth.hashIdentifier(identifierType, identifier);
     const existing = db.prepare("SELECT id FROM patients WHERE identifier_hash = ?").get(identifierHash);
     if (existing) return send(res, 409, { error: "An account with this identifier already exists." });
+
+    const now = new Date().toISOString();
     let patient;
-    let session;
     try {
-      db.exec("BEGIN");
-      const now = new Date().toISOString();
       const patientId = db.prepare(`
         INSERT INTO patients
-          (name, surname, identifier_hash, identifier_type, phone, language, created_at, role, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'patient', 'active')
-      `).run(name, surname, identifierHash, identifierType, phone, language, now).lastInsertRowid;
+          (name, surname, identifier_hash, identifier_type, phone, phone_verified_at, language, created_at, role, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'patient', 'active')
+      `).run(name, surname, identifierHash, identifierType, phone, now, language, now).lastInsertRowid;
       patient = db.prepare(`
         SELECT id, name, surname, email, language, gender, location, date_of_birth
         FROM patients WHERE id = ?
       `).get(patientId);
-      session = createSession("patient", { id: patientId, role: "patient" });
-      audit({ actor_type: "patient", actor_id: String(patientId) },
-        "patient.register", "patient", String(patientId));
-      db.exec("COMMIT");
+      audit({ actor_type: "patient", actor_id: String(patientId) }, "patient.register", "patient", String(patientId));
     } catch (error) {
-      db.exec("ROLLBACK");
       if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
         return send(res, 409, { error: "An account with this identifier already exists." });
       }
       throw error;
     }
-    setSessionCookies(res, session.token, session.csrfToken, PATIENT_SESSION_MS / 1000);
+
+    const session = createSession("patient", { id: patient.id, role: "patient" });
+    setSessionCookies(res, session.token, session.csrfToken);
     return send(res, 201, { patient: publicPatient(patient), csrfToken: session.csrfToken });
   }
 
@@ -509,19 +540,88 @@ async function handleApi(req, res, url) {
       SELECT id, name, surname, phone, language, status
       FROM patients
       WHERE lower(name) = lower(?) AND lower(surname) = lower(?) AND identifier_hash = ?
-        AND role = 'patient'
+        AND phone_verified_at IS NOT NULL
     `).get(name, surname, identifierHash);
-    if (!patient || patient.status !== "active") {
-      return send(res, 401, { error: "No active patient account matches those details." });
+    if (patient && patient.status === "active" && patient.phone) {
+      if (!consumePhoneRateLimit(patient.phone)) {
+        return send(res, 429, { error: "Too many verification messages. Please wait before trying again." }, { "Retry-After": "60" });
+      }
+      const challenge = await issuePatientOtp("login", {
+        identifierHash, identifierType, phone: patient.phone, language: language || patient.language
+      }, patient.id);
+      return send(res, 202, { challenge, message: "If the details match an active account, a code has been sent to its verified phone." });
     }
-    if (language) {
-      db.prepare("UPDATE patients SET language = ? WHERE id = ?").run(language, patient.id);
-      patient.language = language;
+    return send(res, 202, {
+      challenge: crypto.randomBytes(32).toString("base64url"),
+      message: "If the details match an active account, a code has been sent to its verified phone."
+    });
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/patient/otp/verify") {
+    const data = await readJson(req);
+    const challenge = typeof data.challenge === "string" ? data.challenge : "";
+    const code = typeof data.code === "string" ? data.code.trim() : "";
+    if (!/^[A-Za-z0-9_-]{40,64}$/.test(challenge) || !/^\d{6}$/.test(code)) {
+      return send(res, 400, { error: "Enter the verification code sent to your phone." });
+    }
+    const challengeHash = sha256(challenge);
+    const pending = db.prepare("SELECT * FROM patient_auth_challenges WHERE challenge_hash = ?").get(challengeHash);
+    if (!pending || pending.expires_at <= Date.now() || pending.attempts >= 5) {
+      db.prepare("DELETE FROM patient_auth_challenges WHERE challenge_hash = ?").run(challengeHash);
+      return send(res, 401, { error: "The verification code is invalid or expired. Request a new code." });
+    }
+    const expected = patientAuth.hashOtp(challengeHash, code);
+    if (!safeEqualHex(expected, pending.code_hash)) {
+      const attempts = pending.attempts + 1;
+      if (attempts >= 5) {
+        db.prepare("DELETE FROM patient_auth_challenges WHERE challenge_hash = ?").run(challengeHash);
+      } else {
+        db.prepare("UPDATE patient_auth_challenges SET attempts = ? WHERE challenge_hash = ?")
+          .run(attempts, challengeHash);
+      }
+      return send(res, 401, { error: "The verification code is invalid or expired. Request a new code." });
+    }
+
+    let patient;
+    if (pending.purpose === "register") {
+      try {
+        db.exec("BEGIN");
+        const patientId = db.prepare(`
+          INSERT INTO patients
+            (name, surname, identifier_hash, identifier_type, phone, phone_verified_at, language, created_at, role, status)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'patient', 'active')
+        `).run(pending.name, pending.surname, pending.identifier_hash, pending.identifier_type,
+          pending.phone, new Date().toISOString(), pending.language, new Date().toISOString()).lastInsertRowid;
+        patient = db.prepare(`
+          SELECT id, name, surname, email, language, gender, location, date_of_birth
+          FROM patients WHERE id = ?
+        `).get(patientId);
+        db.prepare("DELETE FROM patient_auth_challenges WHERE challenge_hash = ?").run(challengeHash);
+        db.exec("COMMIT");
+        audit({ actor_type: "patient", actor_id: String(patientId) }, "patient.register", "patient", String(patientId));
+      } catch (error) {
+        db.exec("ROLLBACK");
+        if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+          db.prepare("DELETE FROM patient_auth_challenges WHERE challenge_hash = ?").run(challengeHash);
+          return send(res, 409, { error: "An account with this identifier already exists." });
+        }
+        throw error;
+      }
+    } else {
+      patient = db.prepare(`
+        SELECT id, name, surname, email, language, gender, location, date_of_birth, role, status
+        FROM patients WHERE id = ? AND status = 'active'
+      `).get(pending.patient_id);
+      if (patient && pending.language) {
+        db.prepare("UPDATE patients SET language = ? WHERE id = ?").run(pending.language, patient.id);
+        patient.language = pending.language;
+      }
+      db.prepare("DELETE FROM patient_auth_challenges WHERE challenge_hash = ?").run(challengeHash);
+      if (!patient) return send(res, 401, { error: "The verification code is invalid or expired. Request a new code." });
+      audit({ actor_type: "patient", actor_id: String(patient.id) }, "patient.login", "patient", String(patient.id));
     }
     const session = createSession("patient", { id: patient.id, role: "patient" });
-    audit({ actor_type: "patient", actor_id: String(patient.id) },
-      "patient.login", "patient", String(patient.id));
-    setSessionCookies(res, session.token, session.csrfToken, PATIENT_SESSION_MS / 1000);
+    setSessionCookies(res, session.token, session.csrfToken);
     return send(res, 200, { patient: publicPatient(patient), csrfToken: session.csrfToken });
   }
 
@@ -853,9 +953,9 @@ async function handleApi(req, res, url) {
     if (!identifier) return send(res, 400, { error: "Enter a valid ID or passport number." });
     const patient = db.prepare(`
       SELECT id, name, surname FROM patients
-      WHERE identifier_hash = ? AND status = 'active'
+      WHERE identifier_hash = ? AND phone_verified_at IS NOT NULL AND status = 'active'
     `).get(patientAuth.hashIdentifier(identifierType, identifier));
-    if (!patient) return send(res, 404, { error: "No active patient account was found for those details." });
+    if (!patient) return send(res, 404, { error: "No verified patient account was found for those details." });
     audit(session, "patient.appointment.lookup", "patient", String(patient.id));
     return send(res, 200, { patient: { id: patient.id, name: [patient.name, patient.surname].filter(Boolean).join(" ") } });
   }
@@ -868,9 +968,9 @@ async function handleApi(req, res, url) {
     const slotId = typeof data.slotId === "string" ? data.slotId : "";
     const patientId = typeof data.patientId === "number" || typeof data.patientId === "string" ? String(data.patientId) : "";
     if (!/^[0-9a-f-]{36}$/i.test(slotId) || !/^\d+$/.test(patientId)) {
-      return send(res, 400, { error: "Choose an active patient and available appointment time." });
+      return send(res, 400, { error: "Choose a verified patient and available appointment time." });
     }
-    const patient = db.prepare("SELECT id FROM patients WHERE id = ? AND status = 'active'").get(patientId);
+    const patient = db.prepare("SELECT id FROM patients WHERE id = ? AND status = 'active' AND phone_verified_at IS NOT NULL").get(patientId);
     const slot = db.prepare("SELECT id, starts_at FROM appointment_slots WHERE id = ? AND status = 'open'").get(slotId);
     if (!patient || !slot || Date.parse(slot.starts_at) <= Date.now()) {
       return send(res, 409, { error: "The patient or appointment time is no longer available." });

@@ -150,6 +150,60 @@
                 box-shadow: 0 12px 28px rgba(52, 152, 219, 0.5);
             }
 
+            #registerResend {
+                padding: 0.65rem;
+                background: transparent;
+                color: #287db2;
+                box-shadow: none;
+                font-size: 0.95rem;
+            }
+
+            #registerResend:hover {
+                transform: none;
+                background: rgba(40, 125, 178, 0.08);
+                box-shadow: none;
+            }
+
+            form button:disabled {
+                opacity: 0.65;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
+            #registerStatus {
+                margin: 0 0 15px;
+                font-size: 0.92rem;
+                line-height: 1.45;
+                text-align: left;
+                color: #1f5f46;
+            }
+
+            #registerStatus:empty {
+                display: none;
+            }
+
+            #registerStatus[data-error="true"] {
+                color: #c0392b;
+                font-weight: 600;
+            }
+
+            body.dark #registerStatus,
+            body.dark-mode #registerStatus {
+                color: #86efac;
+            }
+
+            body.dark #registerStatus[data-error="true"],
+            body.dark-mode #registerStatus[data-error="true"] {
+                color: #fca5a5;
+            }
+
+            body.dark #registerResend,
+            body.dark-mode #registerResend {
+                background: transparent !important;
+                color: #9bd6f0 !important;
+            }
+
             /* LOGIN TEXT */
             .container p {
                 margin-top: 20px;
@@ -220,7 +274,7 @@
         <div class="container">
             <h2>Create Patient Account</h2>
 
-            <form id="registerForm" method="post">
+            <form id="registerForm" method="post" novalidate>
                 <label class="upload-label" for="name">First name</label>
                 <input
                     type="text"
@@ -261,7 +315,7 @@
                     maxlength="20"
                 />
 
-                <label class="upload-label" for="phone">Mobile number</label>
+                <label class="upload-label" for="phone"> Mobile number </label>
 
                 <input
                     type="tel"
@@ -275,7 +329,8 @@
                     aria-describedby="phoneHint"
                 />
 
-                <small class="phone-hint" id="phoneHint">                    SMS verification will be added later. This number is saved with your account.
+                <small class="phone-hint" id="phoneHint">
+                    Enter your mobile number (e.g. 0821234567 or +27821234567).
                 </small>
 
                 <div id="otpSection" hidden>
@@ -296,7 +351,9 @@
 
                 <p id="registerStatus" role="status" aria-live="polite"></p>
 
-                <button type="submit" id="registerButton">Register</button>
+                <button id="registerButton" type="submit">Register</button>
+
+                <button id="registerResend" type="button" hidden>Send another code</button>
             </form>
 
             <p>Already have an account? <a href="login.html">Login</a></p>
