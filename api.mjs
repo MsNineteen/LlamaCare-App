@@ -10,7 +10,6 @@ const SESSION_COOKIE = "llamacare_session";
 const CSRF_COOKIE = "llamacare_csrf";
 const IDLE_MS = 30 * 60 * 1000;
 const ABSOLUTE_MS = 8 * 60 * 60 * 1000;
-const PATIENT_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const PASSWORD_ITERATIONS = 210000;
 const MAX_BODY_BYTES = 100000;
 const pool = process.env.DATABASE_URL
@@ -78,9 +77,9 @@ function appendCookie(response, name, value, options = {}) {
     response.headers.append("Set-Cookie", attributes.join("; "));
 }
 
-function setSessionCookies(response, token, csrfToken, maxAgeSeconds = Math.floor(ABSOLUTE_MS / 1000)) {
-    appendCookie(response, SESSION_COOKIE, token, { httpOnly: true, maxAge: maxAgeSeconds });
-    appendCookie(response, CSRF_COOKIE, csrfToken, { maxAge: maxAgeSeconds });
+function setSessionCookies(response, token, csrfToken) {
+    appendCookie(response, SESSION_COOKIE, token, { httpOnly: true });
+    appendCookie(response, CSRF_COOKIE, csrfToken);
 }
 
 function clearSessionCookies(response) {
@@ -176,6 +175,20 @@ async function consumeRateLimit(ip, route, maximum) {
     return result.rows[0].requests <= maximum;
 }
 
+async function consumePhoneRateLimit(phone, maximum = 3) {
+    const now = Date.now();
+    const windowStart = Math.floor(now / 60000) * 60000;
+    const keyHash = patientAuth.hashOtp("sms-rate-limit", `${windowStart}:${phone}`);
+    const result = await pool.query(`
+        INSERT INTO api_rate_limits (key_hash, window_start, requests)
+        VALUES ($1, $2, 1)
+        ON CONFLICT (key_hash, window_start) DO UPDATE
+          SET requests = api_rate_limits.requests + 1
+        RETURNING requests
+    `, [keyHash, windowStart]);
+    return result.rows[0].requests <= maximum;
+}
+
 async function readSession(request) {
     const token = parseCookies(request)[SESSION_COOKIE];
     if (!token || token.length > 256) return null;
@@ -191,8 +204,7 @@ async function readSession(request) {
         await pool.query("DELETE FROM app_sessions WHERE token_hash = $1", [tokenHash]);
         return null;
     }
-    const idleMs = session.actor_type === "patient" ? PATIENT_SESSION_MS : IDLE_MS;
-    session.expires_at = Math.min(now + idleMs, Number(session.absolute_expires_at));
+    session.expires_at = Math.min(now + IDLE_MS, Number(session.absolute_expires_at));
     await pool.query("UPDATE app_sessions SET expires_at = $1 WHERE token_hash = $2", [session.expires_at, tokenHash]);
     return session;
 }
@@ -201,15 +213,35 @@ async function createSession(client, actorType, actor) {
     const token = crypto.randomBytes(32).toString("base64url");
     const csrfToken = crypto.randomBytes(32).toString("base64url");
     const now = Date.now();
-    const idleMs = actorType === "patient" ? PATIENT_SESSION_MS : IDLE_MS;
-    const maxMs = actorType === "patient" ? PATIENT_SESSION_MS : ABSOLUTE_MS;
     await client.query(`
         INSERT INTO app_sessions
           (token_hash, csrf_hash, actor_type, actor_id, role, created_at, expires_at, absolute_expires_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     `, [sha256(token), sha256(csrfToken), actorType, String(actor.id), actor.role,
-        now, now + idleMs, now + maxMs]);
+        now, now + IDLE_MS, now + ABSOLUTE_MS]);
     return { token, csrfToken };
+}
+
+async function issuePatientOtp(purpose, data, patientId = null) {
+    await pool.query("DELETE FROM patient_auth_challenges WHERE expires_at <= $1", [Date.now()]);
+    const challenge = crypto.randomBytes(32).toString("base64url");
+    const challengeHash = sha256(challenge);
+    const code = patientAuth.createOtp();
+    await pool.query(`
+        INSERT INTO patient_auth_challenges
+          (challenge_hash, purpose, patient_id, name, surname, identifier_hash,
+           identifier_type, phone, language, code_hash, expires_at, created_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+    `, [challengeHash, purpose, patientId, data.name || null, data.surname || null,
+        data.identifierHash, data.identifierType, data.phone, data.language || "en-ZA",
+        patientAuth.hashOtp(challengeHash, code), Date.now() + 5 * 60 * 1000, Date.now()]);
+    try {
+        await patientAuth.sendOtp(data.phone, code);
+    } catch (error) {
+        await pool.query("DELETE FROM patient_auth_challenges WHERE challenge_hash = $1", [challengeHash]);
+        throw error;
+    }
+    return challenge;
 }
 
 async function audit(client, session, action, targetType, targetId) {
@@ -262,7 +294,7 @@ async function handle(request, context) {
         return json(429, { error: "Too many requests. Please wait before trying again." }, { "Retry-After": "60" });
     }
 
-    if (method === "POST" && path === "/api/patient/register") {
+   if (method === "POST" && path === "/api/patient/register") {
         const data = await readJson(request);
         const name = typeof data.name === "string" ? data.name.trim() : "";
         const surname = typeof data.surname === "string" ? data.surname.trim() : "";
@@ -277,32 +309,39 @@ async function handle(request, context) {
         const identifierHash = patientAuth.hashIdentifier(identifierType, identifier);
         const existing = await pool.query("SELECT id FROM patients WHERE identifier_hash = $1", [identifierHash]);
         if (existing.rowCount) return json(409, { error: "An account with this identifier already exists." });
+
+        const now = new Date().toISOString();
+        let patient;
+        let session;
         try {
             const created = await withTransaction(async client => {
                 const inserted = await client.query(`
                     INSERT INTO patients
-                      (name, surname, identifier_hash, identifier_type, phone, language, created_at, role, status)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, 'patient', 'active')
+                      (name, surname, identifier_hash, identifier_type, phone, phone_verified_at,
+                       language, created_at, role, status)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'patient', 'active')
                     RETURNING id, name, surname, email, language, gender, location, date_of_birth
-                `, [name, surname, identifierHash, identifierType, phone, language, new Date().toISOString()]);
-                const patient = inserted.rows[0];
-                const session = await createSession(client, "patient", { id: patient.id, role: "patient" });
-                await audit(client, { actor_type: "patient", actor_id: String(patient.id) },
-                    "patient.register", "patient", String(patient.id));
-                return { patient, session };
+                `, [name, surname, identifierHash, identifierType, phone, now, language, now]);
+                const createdPatient = inserted.rows[0];
+                const createdSession = await createSession(client, "patient", {
+                    id: createdPatient.id, role: "patient"
+                });
+                await audit(client, { actor_type: "patient", actor_id: String(createdPatient.id) },
+                    "patient.register", "patient", String(createdPatient.id));
+                return { patient: createdPatient, session: createdSession };
             });
-            const response = json(201, {
-                patient: publicPatient(created.patient),
-                csrfToken: created.session.csrfToken
-            });
-            setSessionCookies(response, created.session.token, created.session.csrfToken, PATIENT_SESSION_MS / 1000);
-            return response;
+            patient = created.patient;
+            session = created.session;
         } catch (error) {
             if (error.code === "23505") {
                 return json(409, { error: "An account with this identifier already exists." });
             }
             throw error;
         }
+
+        const response = json(201, { patient: publicPatient(patient), csrfToken: session.csrfToken });
+        setSessionCookies(response, session.token, session.csrfToken);
+        return response;
     }
 
     if (method === "POST" && path === "/api/patient/login") {
@@ -321,27 +360,115 @@ async function handle(request, context) {
             SELECT id, name, surname, phone, language, status
             FROM patients
             WHERE lower(name) = lower($1) AND lower(surname) = lower($2)
-              AND identifier_hash = $3 AND role = 'patient'
+              AND identifier_hash = $3 AND phone_verified_at IS NOT NULL
         `, [name, surname, identifierHash]);
         const patient = result.rows[0];
-        if (!patient || patient.status !== "active") {
-            return json(401, { error: "No active patient account matches those details." });
+        if (patient && patient.status === "active" && patient.phone) {
+            if (!await consumePhoneRateLimit(patient.phone)) {
+                return json(429, { error: "Too many verification messages. Please wait before trying again." }, { "Retry-After": "60" });
+            }
+            const challenge = await issuePatientOtp("login", {
+                identifierHash, identifierType, phone: patient.phone, language: language || patient.language
+            }, patient.id);
+            return json(202, {
+                challenge,
+                message: "If the details match an active account, a code has been sent to its verified phone."
+            });
         }
-        if (language) {
-            await pool.query("UPDATE patients SET language = $1 WHERE id = $2", [language, patient.id]);
-            patient.language = language;
-        }
-        const session = await withTransaction(async client => {
-            const created = await createSession(client, "patient", { id: patient.id, role: "patient" });
-            await audit(client, { actor_type: "patient", actor_id: String(patient.id) },
-                "patient.login", "patient", String(patient.id));
-            return created;
+        return json(202, {
+            challenge: crypto.randomBytes(32).toString("base64url"),
+            message: "If the details match an active account, a code has been sent to its verified phone."
         });
+    }
+
+    if (method === "POST" && path === "/api/patient/otp/verify") {
+        const data = await readJson(request);
+        const challenge = typeof data.challenge === "string" ? data.challenge : "";
+        const code = typeof data.code === "string" ? data.code.trim() : "";
+        if (!/^[A-Za-z0-9_-]{40,64}$/.test(challenge) || !/^\d{6}$/.test(code)) {
+            return json(400, { error: "Enter the verification code sent to your phone." });
+        }
+        const challengeHash = sha256(challenge);
+        const result = await pool.query(
+            "SELECT * FROM patient_auth_challenges WHERE challenge_hash = $1",
+            [challengeHash]
+        );
+        const pending = result.rows[0];
+        if (!pending || Number(pending.expires_at) <= Date.now() || pending.attempts >= 5) {
+            await pool.query("DELETE FROM patient_auth_challenges WHERE challenge_hash = $1", [challengeHash]);
+            return json(401, { error: "The verification code is invalid or expired. Request a new code." });
+        }
+        if (!safeEqualHex(patientAuth.hashOtp(challengeHash, code), pending.code_hash)) {
+            const attempts = pending.attempts + 1;
+            if (attempts >= 5) {
+                await pool.query("DELETE FROM patient_auth_challenges WHERE challenge_hash = $1", [challengeHash]);
+            } else {
+                await pool.query(
+                    "UPDATE patient_auth_challenges SET attempts = $1 WHERE challenge_hash = $2",
+                    [attempts, challengeHash]
+                );
+            }
+            return json(401, { error: "The verification code is invalid or expired. Request a new code." });
+        }
+
+        let patient;
+        let session;
+        if (pending.purpose === "register") {
+            try {
+                const created = await withTransaction(async client => {
+                    const inserted = await client.query(`
+                        INSERT INTO patients
+                          (name, surname, identifier_hash, identifier_type, phone, phone_verified_at,
+                           language, created_at, role, status)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'patient', 'active')
+                        RETURNING id, name, surname, email, language, gender, location, date_of_birth
+                    `, [pending.name, pending.surname, pending.identifier_hash, pending.identifier_type,
+                        pending.phone, new Date().toISOString(), pending.language, new Date().toISOString()]);
+                    const createdPatient = inserted.rows[0];
+                    const createdSession = await createSession(client, "patient", {
+                        id: createdPatient.id, role: "patient"
+                    });
+                    await client.query(
+                        "DELETE FROM patient_auth_challenges WHERE challenge_hash = $1",
+                        [challengeHash]
+                    );
+                    await audit(client, { actor_type: "patient", actor_id: String(createdPatient.id) },
+                        "patient.register", "patient", String(createdPatient.id));
+                    return { patient: createdPatient, session: createdSession };
+                });
+                patient = created.patient;
+                session = created.session;
+            } catch (error) {
+                if (error.code === "23505") {
+                    await pool.query("DELETE FROM patient_auth_challenges WHERE challenge_hash = $1", [challengeHash]);
+                    return json(409, { error: "An account with this identifier already exists." });
+                }
+                throw error;
+            }
+        } else {
+            const found = await pool.query(`
+                SELECT id, name, surname, email, language, gender, location, date_of_birth, role, status
+                FROM patients WHERE id = $1 AND status = 'active' AND phone_verified_at IS NOT NULL
+            `, [pending.patient_id]);
+            patient = found.rows[0];
+            await pool.query("DELETE FROM patient_auth_challenges WHERE challenge_hash = $1", [challengeHash]);
+            if (!patient) return json(401, { error: "The verification code is invalid or expired. Request a new code." });
+            session = await withTransaction(async client => {
+                if (pending.language) {
+                    await client.query("UPDATE patients SET language = $1 WHERE id = $2", [pending.language, patient.id]);
+                    patient.language = pending.language;
+                }
+                const created = await createSession(client, "patient", { id: patient.id, role: "patient" });
+                await audit(client, { actor_type: "patient", actor_id: String(patient.id) },
+                    "patient.login", "patient", String(patient.id));
+                return created;
+            });
+        }
         const response = json(200, {
             patient: publicPatient(patient),
             csrfToken: session.csrfToken
         });
-        setSessionCookies(response, session.token, session.csrfToken, PATIENT_SESSION_MS / 1000);
+        setSessionCookies(response, session.token, session.csrfToken);
         return response;
     }
 
@@ -425,7 +552,7 @@ async function handle(request, context) {
                 [sha256(csrfToken), session.token_hash]);
         }
         const response = json(200, { patient: publicPatient(patient), csrfToken });
-        setSessionCookies(response, parseCookies(request)[SESSION_COOKIE], csrfToken, PATIENT_SESSION_MS / 1000);
+        setSessionCookies(response, parseCookies(request)[SESSION_COOKIE], csrfToken);
         return response;
     }
 
@@ -737,10 +864,10 @@ async function handle(request, context) {
         }
         const result = await pool.query(`
             SELECT id, name, surname FROM patients
-            WHERE identifier_hash = $1 AND status = 'active'
+            WHERE identifier_hash = $1 AND phone_verified_at IS NOT NULL AND status = 'active'
         `, [patientAuth.hashIdentifier(identifierType, identifier)]);
         const patient = result.rows[0];
-        if (!patient) return json(404, { error: "No active patient account was found for those details." });
+        if (!patient) return json(404, { error: "No verified patient account was found for those details." });
         await audit(pool, session, "patient.appointment.lookup", "patient", String(patient.id));
         return json(200, { patient: { id: patient.id, name: [patient.name, patient.surname].filter(Boolean).join(" ") } });
     }
@@ -753,7 +880,7 @@ async function handle(request, context) {
         const slotId = typeof data.slotId === "string" ? data.slotId : "";
         const patientId = typeof data.patientId === "number" || typeof data.patientId === "string" ? String(data.patientId) : "";
         if (!/^[0-9a-f-]{36}$/i.test(slotId) || !/^\d+$/.test(patientId)) {
-            return json(400, { error: "Choose an active patient and available appointment time." });
+            return json(400, { error: "Choose a verified patient and available appointment time." });
         }
         const appointmentId = crypto.randomUUID();
         try {
@@ -761,7 +888,7 @@ async function handle(request, context) {
                 INSERT INTO appointments (id, patient_id, slot_id, booked_by_type, booked_by_id, created_at)
                 SELECT $1, p.id, s.id, 'staff', $4, $5
                 FROM patients p CROSS JOIN appointment_slots s
-                WHERE p.id = $2 AND p.status = 'active'
+                WHERE p.id = $2 AND p.status = 'active' AND p.phone_verified_at IS NOT NULL
                   AND s.id = $3 AND s.status = 'open' AND s.starts_at > NOW()
                   AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.slot_id = s.id)
             `, [appointmentId, patientId, slotId, session.actor_id, new Date().toISOString()]);
